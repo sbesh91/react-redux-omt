@@ -1,25 +1,64 @@
-import { Action } from "redux";
-import { ingest, makeItems, selectors, touchOne, updateAll } from "./state";
+import type { ComponentType } from "react";
+import type { Action } from "redux";
+import { boardApp } from "./apps/board";
+import { seedBoard } from "./apps/board.state";
+import { chatApp } from "./apps/chat";
+import { seedChat } from "./apps/chat.state";
+import { formApp } from "./apps/form";
+import { seedForm } from "./apps/form.state";
+import { gridApp } from "./apps/grid";
+import { seedGrid } from "./apps/grid.state";
+import { loadApp } from "./apps/load";
+import { seedLoad } from "./apps/load.state";
+import { browseApp, pagesApp } from "./apps/pages";
+import { seedPages } from "./apps/pages.state";
+import { pricesApp } from "./apps/prices";
+import { seedPrices } from "./apps/prices.state";
+import { searchApp } from "./apps/search";
+import { seedSearch } from "./apps/search.state";
+import {
+  benchSelectors,
+  ingest,
+  makeItems,
+  seed,
+  touchOne,
+  updateAll,
+} from "./state";
 
-export interface Cell {
+interface Described {
   scenario: string;
   title: string;
   question: string;
   unit: string;
   size: number;
-  items: number;
+}
+
+/** A realistic screen, driven and checked through the DOM. */
+export interface Screen {
+  seed: Action;
+  App: ComponentType;
+  /** Performs one user or server event. Every tick must change what is on screen. */
+  step: (tick: number) => void;
+  /** Whether the screen shows this tick. Tick 0 is the first load. */
+  done: (tick: number) => boolean;
+  /** Start a step on this fixed interval instead of waiting for each update to settle. */
+  everyMs?: number;
+}
+
+/** One cost in isolation: the same component repeated over a flat list. */
+export interface Probe {
+  seed: Action;
   subscribers: number;
-  selector: keyof typeof selectors;
+  selector: keyof typeof benchSelectors;
   params: (slot: number) => number[];
   /** Builds the action for a tick. Runs on the main thread in both modes. */
   action: (tick: number) => Action;
   /** Components that must show the new tick before the update counts as settled. */
   expected: number;
-  /** Dispatch on this fixed interval instead of waiting for each update to settle. */
   everyMs?: number;
 }
 
-type Shape = Omit<Cell, "scenario" | "title" | "question" | "unit" | "size">;
+export type Cell = Described & (Screen | Probe);
 
 const scenario = (
   name: string,
@@ -27,7 +66,7 @@ const scenario = (
   question: string,
   unit: string,
   sizes: number[],
-  shape: (size: number) => Shape
+  shape: (size: number) => Screen | Probe
 ): Cell[] =>
   sizes.map((size) => ({
     scenario: name,
@@ -42,13 +81,93 @@ const none = () => [];
 
 export const cells: Cell[] = [
   ...scenario(
+    "search",
+    "Product search",
+    "Someone types into a search box. Each keystroke filters and sorts the catalog, then updates 40 result cards and the category counts.",
+    "products",
+    [5_000, 50_000],
+    (products) => ({ seed: seedSearch(products), ...searchApp })
+  ),
+  ...scenario(
+    "grid",
+    "Data grid scrolling",
+    "A virtualized table scrolls by 15 rows. Each new row mounts and reads its own order, joined to a customer.",
+    "orders",
+    [10_000, 100_000],
+    (orders) => ({ seed: seedGrid(orders), ...gridApp })
+  ),
+  ...scenario(
+    "prices",
+    "Live prices",
+    "Ten times a second, a tenth of all symbols change price. A 100 row watchlist, the portfolio total, and the top movers update.",
+    "symbols",
+    [500, 5_000],
+    (symbols) => ({
+      seed: seedPrices(symbols),
+      everyMs: 100,
+      ...pricesApp(symbols),
+    })
+  ),
+  ...scenario(
+    "chat",
+    "Chat",
+    "Five messages arrive at once, one in the open channel. The thread, 40 channel unread counts, and the total badge update.",
+    "messages",
+    [2_000, 20_000],
+    (messages) => ({ seed: seedChat(messages), ...chatApp(messages) })
+  ),
+  ...scenario(
+    "board",
+    "Task board",
+    "A card moves to another column on a board showing 200 cards. Both columns recompute their counts and points.",
+    "tasks",
+    [400, 4_000],
+    (tasks) => ({ seed: seedBoard(tasks), ...boardApp(tasks) })
+  ),
+  ...scenario(
+    "pages",
+    "Page switch",
+    "Clicking a link goes back and forth between two pages of connected components.",
+    "components",
+    [100, 1_000],
+    (components) => ({ seed: seedPages(components), ...pagesApp(components) })
+  ),
+  ...scenario(
+    "browse",
+    "Next page",
+    "Clicking Next shows another page of a list. Every row is a connected component whose record was never on screen before.",
+    "components",
+    [100, 1_000],
+    // More pages than a default run visits, so none comes up twice.
+    (components) => ({
+      seed: seedPages(components * 50),
+      ...browseApp(components, 50),
+    })
+  ),
+  ...scenario(
+    "load",
+    "Loading data",
+    "Clicking Refresh runs a thunk that fetches a JSON response and stores all of it. The screen shows the count and the top 20.",
+    "posts",
+    [5_000, 50_000],
+    (posts) => ({ seed: seedLoad(posts), ...loadApp })
+  ),
+  ...scenario(
+    "form",
+    "Form typing",
+    "Every keystroke goes through the store, which validates the whole form.",
+    "fields",
+    [10, 100],
+    (fields) => ({ seed: seedForm(fields), ...formApp(fields) })
+  ),
+  ...scenario(
     "derive",
     "Dashboard selector",
     "One item changes and a dashboard selector filters, groups, and sorts the whole store.",
     "items",
     [1_000, 10_000, 50_000, 200_000],
     (items) => ({
-      items,
+      seed: seed(items),
       subscribers: 1,
       expected: 1,
       selector: "report",
@@ -63,7 +182,7 @@ export const cells: Cell[] = [
     "items",
     [1_000, 10_000, 50_000],
     (items) => ({
-      items,
+      seed: seed(items),
       subscribers: 1,
       expected: 1,
       selector: "summary",
@@ -78,7 +197,7 @@ export const cells: Cell[] = [
     "items",
     [1_000, 10_000, 50_000],
     (items) => ({
-      items,
+      seed: seed(items),
       subscribers: 1,
       expected: 1,
       everyMs: 1000 / 60,
@@ -96,7 +215,7 @@ export const cells: Cell[] = [
     (items) => {
       let json: string | undefined;
       return {
-        items,
+        seed: seed(items),
         subscribers: 1,
         expected: 1,
         selector: "summary",
@@ -115,7 +234,7 @@ export const cells: Cell[] = [
     "rows returned",
     [10, 1_000, 10_000],
     (rows) => ({
-      items: 10_000,
+      seed: seed(10_000),
       subscribers: 1,
       expected: 1,
       selector: "page",
@@ -130,7 +249,7 @@ export const cells: Cell[] = [
     "subscribers",
     [10, 100, 500, 2_000],
     (subscribers) => ({
-      items: 10_000,
+      seed: seed(10_000),
       subscribers,
       expected: 1,
       selector: "row",
@@ -145,7 +264,7 @@ export const cells: Cell[] = [
     "subscribers",
     [10, 100, 500, 2_000],
     (subscribers) => ({
-      items: 10_000,
+      seed: seed(10_000),
       subscribers,
       expected: subscribers,
       selector: "version",

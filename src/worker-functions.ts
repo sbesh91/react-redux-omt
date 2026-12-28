@@ -1,62 +1,103 @@
 import { ToolkitStore } from "@reduxjs/toolkit/dist/configureStore";
 import {
-  SelectorReference,
   MessageType,
   SelectorFunction,
   SelectorReturn,
+  Subscription,
+  ThunkFunction,
+  WORKER_THUNK,
   WorkerSelector,
+  WorkerThunk,
+  WorkerThunkAction,
 } from "./types";
 
-const listeners = new Map<string, SelectorReference>();
-const lastSent = new Map<string, unknown>();
+const listeners = new Map<number, Subscription>();
+const lastSent = new Map<number, unknown>();
 
 function initializeWorkerStore<T>(
   store: ToolkitStore<T>,
-  selectors: Record<string, WorkerSelector<SelectorFunction<T>>>
+  selectors: Record<string, WorkerSelector<SelectorFunction<T>>>,
+  thunks: Record<string, WorkerThunk> = {}
 ) {
   addEventListener("message", ({ data }: MessageEvent<MessageType>) => {
     switch (data.type) {
       case "dispatch":
-        store.dispatch(data.action);
+        dispatch(data.action);
         break;
-      case "subscribe":
-        listeners.set(data.uuid, data.selector);
-        sendResults([[data.uuid, data.selector]]);
-        break;
-      case "unsubscribe":
-        listeners.delete(data.uuid);
-        lastSent.delete(data.uuid);
+      case "subscriptions":
+        data.remove.forEach((id) => {
+          listeners.delete(id);
+          lastSent.delete(id);
+        });
+        data.add.forEach((subscription) => {
+          listeners.set(subscription.id, subscription);
+          lastSent.delete(subscription.id);
+        });
+        sendResults(data.add);
         break;
     }
   });
 
   store.subscribe(() => {
-    sendResults(listeners);
+    sendResults(listeners.values());
   });
 
-  // One message per store change lets React commit every result in a single render.
-  function sendResults(targets: Iterable<[string, SelectorReference]>) {
+  // Thunks get this dispatch too, so one worker thunk can call another.
+  function dispatch(action: any): unknown {
+    if (action?.type !== WORKER_THUNK) return store.dispatch(action);
+
+    const { name, args } = action as WorkerThunkAction;
+    const thunk = thunks[name];
+    if (!thunk) {
+      throw new Error(
+        `No thunk named "${name}" was passed to initializeWorkerStore`
+      );
+    }
+    return thunk.fn(...args)(dispatch, store.getState);
+  }
+
+  // One message per batch lets React commit every result in a single render.
+  function sendResults(targets: Iterable<Subscription>) {
     const results: SelectorReturn<unknown>[] = [];
+    const errors: unknown[] = [];
 
-    try {
-      for (const [uuid, { selector: name, params }] of targets) {
-        const selector: SelectorFunction<T> | undefined = selectors?.[name]?.fn;
+    for (const { id, selector: name, params } of targets) {
+      const selector: SelectorFunction<T> | undefined = selectors?.[name]?.fn;
 
-        if (selector) {
+      if (selector) {
+        try {
           const value = selector(store.getState(), ...params);
 
-          if (!lastSent.has(uuid) || !Object.is(lastSent.get(uuid), value)) {
-            results.push({ uuid, value });
+          if (!lastSent.has(id) || !Object.is(lastSent.get(id), value)) {
+            results.push({ id, value });
           }
+        } catch (error) {
+          errors.push(error);
         }
       }
-    } finally {
-      // A selector that throws must not hold back the results before it.
-      if (results.length) postMessage(results);
-      // Recorded after posting, so results that failed to post are sent again.
-      results.forEach(({ uuid, value }) => lastSent.set(uuid, value));
     }
+
+    try {
+      post(results);
+    } catch {
+      // One result that cannot be cloned must not hold back the others.
+      for (const result of results) {
+        try {
+          post([result]);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+    }
+
+    if (errors.length) throw errors[0];
   }
+}
+
+function post(results: SelectorReturn<unknown>[]) {
+  if (results.length) postMessage(results);
+  // Recorded after posting, so results that failed to post are sent again.
+  results.forEach(({ id, value }) => lastSent.set(id, value));
 }
 
 function createWorkerSelector<T extends SelectorFunction<Parameters<T>[0]>>(
@@ -69,4 +110,15 @@ function createWorkerSelector<T extends SelectorFunction<Parameters<T>[0]>>(
   };
 }
 
-export { initializeWorkerStore, createWorkerSelector };
+/** The name must match the key the thunk has in the object passed to `initializeWorkerStore`. */
+function createWorkerThunk<Fn extends ThunkFunction>(
+  name: string,
+  thunk: Fn
+): WorkerThunk<Parameters<Fn>> {
+  return Object.assign(
+    (...args: Parameters<Fn>): WorkerThunkAction => ({ type: WORKER_THUNK, name, args }),
+    { fn: thunk }
+  );
+}
+
+export { initializeWorkerStore, createWorkerSelector, createWorkerThunk };

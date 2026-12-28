@@ -1,5 +1,9 @@
 import toolkit from "@reduxjs/toolkit";
-import { createWorkerSelector, initializeWorkerStore } from "../src";
+import {
+  createWorkerSelector,
+  createWorkerThunk,
+  initializeWorkerStore,
+} from "../src";
 import * as assert from "assert";
 import "mocha";
 
@@ -24,7 +28,22 @@ describe("initialize worker store", () => {
   let sent: unknown[];
   let receive: (message: unknown) => void;
 
+  let waiting: { id: string; selector: string; params: number[] }[];
+
+  const load = createWorkerThunk(
+    "load",
+    (by: number, times: number) => async (dispatch, getState) => {
+      await Promise.resolve();
+      for (let i = 0; i < by * times; i++) dispatch({ type: "loaded" });
+      return getState();
+    }
+  );
+  const nested = createWorkerThunk("nested", () => (dispatch) => {
+    dispatch(load(1, 2));
+  });
+
   beforeEach(() => {
+    waiting = [];
     sent = [];
     scope.postMessage = (message: unknown) => sent.push(message);
     scope.addEventListener = (_: string, listener: (event: any) => void) => {
@@ -38,33 +57,125 @@ describe("initialize worker store", () => {
           "plus",
           (state: number, n: number) => state + n
         ),
+        broken: createWorkerSelector("broken", (_: number) => {
+          throw new Error("broken selector");
+        }),
         fixed: createWorkerSelector("fixed", (_: number) => undefined),
-      }
+      },
+      { load, nested }
     );
   });
 
   afterEach(() => {
-    receive({ type: "unsubscribe", uuid: "a" });
-    receive({ type: "unsubscribe", uuid: "b" });
+    receive({ type: "subscriptions", add: [], remove: ["a", "b", "c"] });
     Object.assign(scope, original);
   });
 
-  const subscribe = (uuid: string, selector: string, params: number[] = []) =>
-    receive({ type: "subscribe", uuid, selector: { selector, params } });
+  const subscribe = (id: string, selector: string, params: number[] = []) =>
+    waiting.push({ id, selector, params });
+
+  const flush = () =>
+    receive({ type: "subscriptions", add: waiting.splice(0), remove: [] });
+
+  const sentIds = () =>
+    (sent as { id: string }[][]).map((batch) =>
+      batch.map(({ id }) => id)
+    );
+
+  it("should send the first values of every new subscription in one message", () => {
+    subscribe("a", "count");
+    subscribe("b", "plus", [10]);
+    flush();
+
+    assert.deepStrictEqual(sentIds(), [["a", "b"]]);
+  });
+
+  it("should stop sending to a subscription that was removed", () => {
+    subscribe("a", "count");
+    flush();
+    sent = [];
+    receive({ type: "subscriptions", add: [], remove: ["a"] });
+    receive({ type: "dispatch", action: { type: "test" } });
+
+    assert.deepStrictEqual(sent, []);
+  });
+
+  it("should send the value again when a page subscribes again", () => {
+    subscribe("a", "fixed");
+    flush();
+    subscribe("a", "fixed");
+    flush();
+
+    assert.deepStrictEqual(sentIds(), [["a"], ["a"]]);
+  });
+
+  it("should run a thunk by name with its arguments", async () => {
+    subscribe("a", "count");
+    flush();
+    const start = (sent[0] as { value: number }[])[0]!.value;
+
+    receive({ type: "dispatch", action: structuredClone(load(2, 3)) });
+    await new Promise((resolve) => setTimeout(resolve));
+
+    assert.deepStrictEqual(sent.at(-1), [{ id: "a", value: start + 6 }]);
+  });
+
+  it("should let a thunk dispatch another worker thunk", async () => {
+    subscribe("a", "count");
+    flush();
+    const start = (sent[0] as { value: number }[])[0]!.value;
+
+    receive({ type: "dispatch", action: structuredClone(nested()) });
+    await new Promise((resolve) => setTimeout(resolve));
+
+    assert.deepStrictEqual(sent.at(-1), [{ id: "a", value: start + 2 }]);
+  });
+
+  it("should name a thunk that was not registered", () => {
+    const missing = createWorkerThunk("missing", () => () => {});
+    assert.throws(
+      () => receive({ type: "dispatch", action: missing() }),
+      /missing/
+    );
+  });
+
+  it("should still send the other results when a selector throws", () => {
+    subscribe("a", "count");
+    subscribe("b", "broken");
+    subscribe("c", "count");
+
+    assert.throws(flush, /broken selector/);
+    assert.deepStrictEqual(sentIds(), [["a", "c"]]);
+  });
+
+  it("should still send the other results when one cannot be posted", () => {
+    subscribe("a", "count");
+    subscribe("b", "fixed");
+    subscribe("c", "count");
+    scope.postMessage = (batch: { value: unknown }[]) => {
+      if (batch.some(({ value }) => value === undefined)) {
+        throw new Error("could not be cloned");
+      }
+      sent.push(batch);
+    };
+
+    assert.throws(flush, /could not be cloned/);
+    assert.deepStrictEqual(sentIds(), [["a"], ["c"]]);
+  });
 
   it("should send every result of a store change in one message", () => {
     subscribe("a", "count");
     subscribe("b", "plus", [10]);
+    flush();
     const start = (sent[0] as { value: number }[])[0]!.value;
-    assert.strictEqual(sent.length, 2, "Expects one reply per subscription");
 
     sent = [];
     receive({ type: "dispatch", action: { type: "test" } });
 
     assert.deepStrictEqual(sent, [
       [
-        { uuid: "a", value: start + 1 },
-        { uuid: "b", value: start + 11 },
+        { id: "a", value: start + 1 },
+        { id: "b", value: start + 11 },
       ],
     ]);
   });
@@ -72,27 +183,26 @@ describe("initialize worker store", () => {
   it("should skip results that have not changed since they were sent", () => {
     subscribe("a", "count");
     subscribe("b", "fixed");
-    assert.deepStrictEqual(sent[1], [{ uuid: "b", value: undefined }]);
+    flush();
+    assert.deepStrictEqual(sentIds(), [["a", "b"]]);
 
     sent = [];
     receive({ type: "dispatch", action: { type: "test" } });
 
-    const uuids = (sent as { uuid: string }[][]).map((batch) =>
-      batch.map(({ uuid }) => uuid)
-    );
-    assert.deepStrictEqual(uuids, [["a"]]);
+    assert.deepStrictEqual(sentIds(), [["a"]]);
   });
 
   it("should send a result again if posting it failed", () => {
     scope.postMessage = () => {
       throw new Error("could not be cloned");
     };
-    assert.throws(() => subscribe("a", "fixed"));
+    subscribe("a", "fixed");
+    assert.throws(flush);
 
     scope.postMessage = (message: unknown) => sent.push(message);
     receive({ type: "dispatch", action: { type: "test" } });
 
-    assert.deepStrictEqual(sent, [[{ uuid: "a", value: undefined }]]);
+    assert.deepStrictEqual(sent, [[{ id: "a", value: undefined }]]);
   });
 
   it("should send nothing when there are no subscribers", () => {

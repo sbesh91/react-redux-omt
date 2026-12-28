@@ -72,9 +72,11 @@ const slice = createSlice({
 export const { seed, touchOne, updateAll, ingest } = slice.actions;
 export const reducer = slice.reducer;
 
-const allItems = (state: BenchState) => state.items;
-const allIds = (state: BenchState) => state.ids;
-const version = (state: BenchState) => state.tick;
+type State = { bench: BenchState };
+
+const allItems = (state: State) => state.bench.items;
+const allIds = (state: State) => state.bench.ids;
+const version = (state: State) => state.bench.tick;
 
 // A dashboard style selector: filter, group, and sort everything, return a little.
 const report = createSelector(allItems, allIds, version, (items, ids, v) => {
@@ -95,20 +97,20 @@ const summary = createSelector(allItems, allIds, version, (items, ids, v) => ({
   last: items[ids.length - 1]!.price,
 }));
 
-const row = (state: BenchState, id: number) => state.items[id]!;
+const row = (state: State, id: number) => state.bench.items[id]!;
 
 const page = createSelector(
   allItems,
   allIds,
   version,
-  (_: BenchState, count: number) => count,
+  (_: State, count: number) => count,
   (items, ids, v, count) => ({
     v,
     rows: ids.slice(0, count).map((id) => items[id]!),
   })
 );
 
-export const selectors = {
+export const benchSelectors = {
   version: createWorkerSelector("version", version),
   report: createWorkerSelector("report", report),
   summary: createWorkerSelector("summary", summary),

@@ -1,14 +1,20 @@
 {
   "name": "react-redux-omt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Tools for running actions, selectors, and redux off the main thread.",
   "type": "module",
   "source": "./src/index.ts",
-  "main": "./out/index.js",
+  "main": "./out/index.cjs",
+  "module": "./out/index.esm.js",
   "types": "./out/index.d.ts",
+  "exports": {
+    "types": "./out/index.d.ts",
+    "import": "./out/index.esm.js",
+    "require": "./out/index.cjs"
+  },
   "scripts": {
     "clean": "rm -rf out && rm -rf docs",
-    "build": "npm run clean && microbundle && npm run demo",
+    "build": "npm run clean && microbundle --tsconfig tsconfig.build.json && npm run demo",
     "test": "ts-mocha --exit",
     "bench": "node bench/run.mjs",
     "deploy": "np",
@@ -26,9 +32,11 @@
   ],
   "author": "sbesh91",
   "license": "Apache-2.0",
+  "dependencies": {
+    "dequal": "^2.0.3"
+  },
   "peerDependencies": {
-    "@preact/signals-react": "1.2.2",
-    "use-deep-compare-effect": "1.8.1"
+    "react": ">=18"
   },
   "devDependencies": {
     "@babel/core": "^7.20.12",
@@ -37,15 +45,14 @@
     "@babel/plugin-transform-react-jsx-source": "^7.19.6",
     "@babel/preset-typescript": "^7.18.6",
     "@open-wc/rollup-plugin-html": "^1.2.5",
-    "@preact/signals-react": "^1.2.2",
     "@reduxjs/toolkit": "^1.9.2",
     "@rollup/plugin-babel": "^6.0.3",
     "@rollup/plugin-commonjs": "^24.0.1",
     "@rollup/plugin-node-resolve": "^15.0.1",
+    "@surma/rollup-plugin-off-main-thread": "2.2.3",
     "@testing-library/react": "^13.4.0",
     "@types/mocha": "^10.0.1",
     "@types/react-dom": "^18.0.10",
-    "@surma/rollup-plugin-off-main-thread": "2.2.3",
     "immer": "^9.0.19",
     "microbundle": "^0.15.1",
     "mocha": "^10.2.0",
@@ -59,7 +66,7 @@
     "rollup-plugin-replace": "^2.2.0",
     "statikk": "^2.2.0",
     "ts-mocha": "^10.0.0",
-    "use-deep-compare-effect": "^1.8.1",
+    "ts-node": "^10.9.2",
     "web-worker": "^1.2.0"
   }
 }
