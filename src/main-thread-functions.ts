@@ -1,4 +1,4 @@
-import { Signal, useSignal, useSignalEffect } from "@preact/signals-react";
+import { Signal, useSignal } from "@preact/signals-react";
 import { Action } from "redux";
 import useDeepCompareEffect from "use-deep-compare-effect";
 import {
@@ -9,15 +9,15 @@ import {
 } from "./types";
 
 let worker: Worker | undefined;
-const workerEvent = new Signal<SelectorReturn<unknown> | null>(null);
+const subscribers = new Map<string, (value: unknown) => void>();
 
 function initializeWorkerStoreListener(w: Worker) {
   worker = w;
 
   w.addEventListener(
     "message",
-    ({ data }: MessageEvent<SelectorReturn<unknown>>) => {
-      workerEvent.value = data;
+    ({ data }: MessageEvent<SelectorReturn<unknown>[]>) => {
+      data.forEach(({ uuid, value }) => subscribers.get(uuid)?.(value));
     }
   );
 }
@@ -57,19 +57,13 @@ function useWorkerSelector<
 >(selector: WorkerSelector<Fn>, options?: Options): Signal<Return | undefined> {
   const defaultValue = options?.defaultValue;
   const params = options && "params" in options ? options.params : [];
-  const currentUuid = useSignal("");
   const state = useSignal(defaultValue);
-
-  useSignalEffect(() => {
-    const data = workerEvent.value;
-    if (data && data.uuid === currentUuid.peek()) {
-      state.value = data.value as Return;
-    }
-  });
 
   useDeepCompareEffect(() => {
     const uuid = crypto.randomUUID();
-    currentUuid.value = uuid;
+    subscribers.set(uuid, (value) => {
+      state.value = value as Return;
+    });
 
     worker?.postMessage({
       type: "subscribe",
@@ -78,6 +72,7 @@ function useWorkerSelector<
     });
 
     return () => {
+      subscribers.delete(uuid);
       worker?.postMessage({ type: "unsubscribe", uuid });
     };
   }, [selector, params]);
@@ -86,7 +81,7 @@ function useWorkerSelector<
 }
 
 export {
-  workerEvent,
+  subscribers,
   useWorkerSelector,
   initializeWorkerStoreListener,
   dispatch,

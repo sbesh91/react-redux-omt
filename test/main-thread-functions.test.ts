@@ -1,40 +1,51 @@
 import {
   initializeWorkerStoreListener,
-  workerEvent,
+  subscribers,
   dispatch,
 } from "../src/main-thread-functions";
 import * as assert from "assert";
 import "mocha";
-import crypto from "crypto";
 import { Worker } from "./helpers";
 
 describe("initialize worker store listener", () => {
   const worker = new Worker() as any;
 
   beforeEach(() => {
-    workerEvent.value = null;
+    subscribers.clear();
+    initializeWorkerStoreListener(worker);
   });
 
   it("should construct a worker", () => {
     assert.ok(worker, "worker must be defined");
   });
 
-  it("should listen to worker for events", () => {
-    const uuid = crypto.randomUUID();
-    initializeWorkerStoreListener(worker);
+  it("should deliver each result only to the subscriber it is addressed to", () => {
+    const received: unknown[] = [];
+    subscribers.set("a", (value) => received.push(["a", value]));
+    subscribers.set("b", (value) => received.push(["b", value]));
 
-    worker.postMessage({
-      type: "subscribe",
-      uuid,
-      selector: { selector: "one", params: [] },
-    });
+    worker.onmessage({ data: [{ uuid: "b", value: 1 }] });
 
-    assert.ok(workerEvent.value !== null, "events should not be null");
+    assert.deepStrictEqual(received, [["b", 1]]);
   });
 
-  it("dispatch should send events to the worker", () => {
+  it("should ignore messages for a subscriber that is gone", () => {
+    assert.doesNotThrow(() =>
+      worker.onmessage({ data: [{ uuid: "gone", value: 1 }] })
+    );
+  });
+
+  it("dispatch should send actions to the worker", () => {
+    const sent: unknown[] = [];
+    initializeWorkerStoreListener({
+      addEventListener() {},
+      postMessage: (message: unknown) => sent.push(message),
+    } as any);
+
     dispatch({ type: "test" });
 
-    assert.ok(workerEvent.value !== null, "events should not be null");
+    assert.deepStrictEqual(sent, [
+      { type: "dispatch", action: { type: "test" } },
+    ]);
   });
 });
