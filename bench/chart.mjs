@@ -1,4 +1,4 @@
-// Draws bench/results.svg, the chart in the README: each scenario at its largest size.
+// Draws bench/results.svg, the chart in the README: each real-world screen at its largest size.
 const FRAME = 1000 / 60;
 const LEFT = 200;
 const PLOT = 480;
@@ -30,7 +30,7 @@ export function renderChart(results, footer, format) {
   const ticks = Array.from({ length: max / step + 1 }, (_, i) => i * step);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 ${bottom + 58}" role="img">
-<title>Main thread work per dispatch, react-redux compared with react-redux-omt</title>
+<title>Main thread work per update, react-redux compared with react-redux-omt</title>
 <style>
   svg { --surface: #ffffff; --ink: #191919; --muted: #666666; --grid: #e6e6e6; --main: #f47230; --worker: #257de0; }
   @media (prefers-color-scheme: dark) {
@@ -47,8 +47,8 @@ export function renderChart(results, footer, format) {
   .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 </style>
 <rect class="surface" width="100%" height="100%" rx="6"/>
-${text(20, 30, "Main thread work per dispatch", 'class="title"')}
-${text(20, 50, "Milliseconds, lower is better. Each scenario at its largest size.")}
+${text(20, 30, "Main thread work per update", 'class="title"')}
+${text(20, 50, "Milliseconds, lower is better. Each screen at its largest size.")}
 <rect class="main" x="20" y="65" width="12" height="12" rx="2"/>${text(38, 75, "react-redux, main thread")}
 <rect class="worker" x="196" y="65" width="12" height="12" rx="2"/>${text(214, 75, "react-redux-omt, worker")}
 ${ticks

@@ -4,7 +4,7 @@ import {
   useWorkerSelector,
 } from "../src";
 import { install } from "./harness";
-import { selectors } from "./state";
+import { selectors } from "./store";
 
 initializeWorkerStoreListener(
   new Worker(new URL("worker-store.ts", import.meta.url), { type: "module" })

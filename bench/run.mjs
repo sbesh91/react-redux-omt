@@ -170,7 +170,33 @@ async function measure(mode, index) {
   }
 }
 
+/** Types with real key events into inputs whose value lives in the store. */
+async function typeIntoStore(mode, index) {
+  const page = await openPage(mode);
+  const press = (params) =>
+    page.send("Input.dispatchKeyEvent", { type: "keyDown", ...params });
+  const char = (text) => press({ text, key: text });
+  const read = (id) => page.evaluate(`document.getElementById("${id}").value`);
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 50));
+  try {
+    await page.evaluate(`bench.setup(${index})`);
+    await page.evaluate(`document.getElementById("field-8").focus()`);
+    await Promise.all([..."the quick brown fox"].map(char));
+    await pause();
+    await page.evaluate(`document.getElementById("field-9").focus()`);
+    for (const letter of "abcd") await char(letter), await pause();
+    for (let i = 0; i < 3; i++) {
+      await press({ key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+    }
+    for (const letter of "XY") await char(letter), await pause();
+    return { burst: await read("field-8"), middle: await read("field-9") };
+  } finally {
+    await page.close();
+  }
+}
+
 const results = [];
+let typed;
 let version;
 try {
   version = (await (await fetch(`${endpoint}/json/version`)).json()).Browser;
@@ -209,6 +235,11 @@ try {
       `${cell.scenario} ${cell.size}: main thread busy ${summary.main.busy.toFixed(1)} -> ${summary.worker.busy.toFixed(1)} ms, latency ${summary.main.p50.toFixed(1)} -> ${summary.worker.p50.toFixed(1)} ms`
     );
   }
+
+  const form = cells.findIndex((c) => c.scenario === "form");
+  if (!positionals.length || positionals.includes("form")) {
+    typed = { main: await typeIntoStore("main", form), worker: await typeIntoStore("worker", form) };
+  }
 } finally {
   server.close();
   chrome.removeAllListeners("exit");
@@ -239,26 +270,50 @@ const lines = [
   "",
   "Every cell reads **main thread store → worker store**. Lower is better. Regenerate with `npm run bench`.",
 ];
-for (const name of new Set(results.map((r) => r.scenario))) {
-  const rows = results.filter((r) => r.scenario === name);
-  lines.push(
-    "",
-    `## ${name}`,
-    "",
-    rows[0].question,
-    "",
-    `| ${rows[0].unit} | main thread busy, ms/dispatch | less main thread work | blocked, ms/dispatch | worst frame, ms | update latency p50, ms | p95, ms | renders/dispatch | main heap, MB |`,
-    "|---:|---:|:---|---:|---:|---:|---:|---:|---:|",
-    ...rows.map(
-      (r) =>
-        `| ${r.size.toLocaleString("en-US")} | ${pair(r, "busy")} | ${verdict(r)} | ${pair(r, "blocked")} | ${pair(r, "worstFrame")} | ${pair(r, "p50")} | ${pair(r, "p95")} | ${pair(r, "renders")} | ${pair(r, "heap")} |`
-    )
-  );
+const table = (rows) => {
+  // Renders are only counted for the single costs, which repeat one component.
+  const columns = [
+    ["main thread busy, ms/dispatch", (r) => pair(r, "busy")],
+    ["less main thread work", verdict],
+    ["blocked, ms/dispatch", (r) => pair(r, "blocked")],
+    ["worst frame, ms", (r) => pair(r, "worstFrame")],
+    ["update latency p50, ms", (r) => pair(r, "p50")],
+    ["p95, ms", (r) => pair(r, "p95")],
+    ...(rows[0].screen ? [] : [["renders/dispatch", (r) => pair(r, "renders")]]),
+    ["main heap, MB", (r) => pair(r, "heap")],
+  ];
+  const line = (cells) => `| ${cells.join(" | ")} |`;
+  return [
+    line([rows[0].unit, ...columns.map(([title]) => title)]),
+    line(["---:", ...columns.map(([, cell]) => (cell === verdict ? ":---" : "---:"))]),
+    ...rows.map((r) => line([r.size.toLocaleString("en-US"), ...columns.map(([, cell]) => cell(r))])),
+  ];
+};
+for (const [heading, screen] of [["Real-world screens", true], ["Single costs", false]]) {
+  const group = results.filter((r) => r.screen === screen);
+  if (group.length) lines.push("", `## ${heading}`);
+  for (const name of new Set(group.map((r) => r.scenario))) {
+    const rows = group.filter((r) => r.scenario === name);
+    lines.push("", `### ${name}`, "", rows[0].question, "", ...table(rows));
+    if (name === "form") {
+      const row = (label, key) =>
+        `| ${label} | \`${typed.main[key]}\` | \`${typed.worker[key]}\` |`;
+      lines.push(
+        "",
+        "What an input holds after real key presses, when its value lives in the store:",
+        "",
+        "| typed | main thread store | worker store |",
+        "|:---|:---|:---|",
+        row("`the quick brown fox`, as fast as possible", "burst"),
+        row("`abcd`, then `XY` after the `a`, 50 ms per key", "middle")
+      );
+    }
+  }
 }
 const markdown = lines.join("\n") + "\n";
 console.log("\n" + markdown);
 // A filtered run is for exploring, so only a full one replaces the saved results.
 if (!positionals.length) {
   writeFileSync(join(root, "bench/RESULTS.md"), markdown);
-  writeFileSync(join(root, "bench/results.svg"), renderChart(results, `${environment}.`, num));
+  writeFileSync(join(root, "bench/results.svg"), renderChart(results.filter((r) => r.screen), `${environment}.`, num));
 }

@@ -1,5 +1,4 @@
 import { initializeWorkerStore } from "../src";
-import { selectors } from "./state";
-import { createStore } from "./store";
+import { createStore, selectors } from "./store";
 
 initializeWorkerStore(createStore(), selectors);

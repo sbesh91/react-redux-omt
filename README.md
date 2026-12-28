@@ -2,9 +2,9 @@
 
 `react-redux` is a great library for state management. At a certain point, you may want to store an awful lot of data in redux. This can lead to storing lots of memory on the main thread. With this in mind, I constructed a few functions that will help you move your redux store off the main thread and into a worker
 
-![Bar chart of main thread work per dispatch for each benchmark scenario, comparing react-redux with react-redux-omt](bench/results.svg)
+![Bar chart of main thread work per update for seven real-world screens, comparing react-redux with react-redux-omt](bench/results.svg)
 
-The worker keeps the page responsive while the store is busy. It does not make each update arrive sooner. See [Benchmarks](#benchmarks) for how this is measured.
+The worker helps when reducers and selectors do real work over a lot of data. It does not make each update arrive sooner. It makes no clear difference when the store is small or rendering is most of the cost, and it is slower when a page mounts around a thousand connected components at once. See [Limits](#limits) before adopting it and [Benchmarks](#benchmarks) for how this is measured.
 
 ## Install
 
@@ -174,6 +174,12 @@ const worker = new Worker(new URL("store.ts", import.meta.url), {
 initializeWorkerStoreListener(worker);
 ```
 
+## Limits
+
+- **Text inputs:** keep the text in component state and dispatch changes from there. An input whose `value` comes straight from `useWorkerSelector` loses characters during fast typing and moves the cursor to the end, because the new value arrives after React has already restored the old one.
+- **Thunks:** `dispatch` accepts plain actions only. Functions cannot be sent to a worker.
+- **RTK Query hooks:** they need a store on the main thread.
+
 ## Benchmarks
 
 `npm run bench` runs the same store, selectors, and components in headless Chrome twice: once with `react-redux` on the main thread and once with this library. It writes [bench/RESULTS.md](bench/RESULTS.md) and the chart at the top of this page.
@@ -182,11 +188,16 @@ initializeWorkerStoreListener(worker);
 npm run bench -- derive fanout-one --runs=1 --dispatches=10
 ```
 
+There are two groups of scenarios:
+
+- **Real-world screens** are small Redux Toolkit apps with several slices, normalized data, and memoized selectors: product search, a scrolling data grid, live prices, chat, a task board, a page switch, and a form. They are driven through the page by typing, scrolling, and clicking. The chart shows these.
+- **Single costs** repeat one component to isolate one thing, such as a slow selector or many subscribers.
+
 Naming scenarios runs only those and leaves the saved results alone. Set `CHROME_PATH` if Chrome is not in its default location.
 
 - **Main thread busy** is Chrome's own count of main thread task time per dispatch. This is what the library is meant to reduce.
 - **Blocked** is the part of long tasks beyond 50 ms, when the page cannot respond to input.
-- **Update latency** is the time from a dispatch being due to React committing the new value.
+- **Update latency** is the time from an update being due to the page showing it.
 - **Main heap** is the main thread's JavaScript heap after garbage collection. The worker's own heap is not included.
 
-Scenarios live in `bench/scenarios.ts`. Every page load is a fresh tab, and the run fails if the two modes end with different UI state.
+Scenarios live in `bench/scenarios.ts`, and the screens in `bench/apps`. Every page load is a fresh tab, and the run fails if the two modes end with different UI state.
