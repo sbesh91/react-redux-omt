@@ -1,0 +1,259 @@
+// Usage: npm run bench -- [scenario ...] [--runs=3] [--dispatches=20]
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { cpus, tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    runs: { type: "string", default: "3" },
+    dispatches: { type: "string", default: "20" },
+  },
+});
+const runs = Number(values.runs);
+const dispatches = Number(values.dispatches);
+assert(runs > 0 && dispatches > 0, "--runs and --dispatches must be positive numbers");
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const built = join(root, "node_modules/.cache/omt-bench");
+const MODES = ["main", "worker"];
+const TIMEOUT = 180_000;
+
+const chromePath = [
+  process.env.CHROME_PATH,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+].find((path) => path && existsSync(path));
+assert(chromePath, "Chrome not found. Set CHROME_PATH to its executable.");
+
+rmSync(built, { recursive: true, force: true });
+execFileSync(
+  process.execPath,
+  [join(root, "node_modules/rollup/dist/bin/rollup"), "-c", "rollup.bench.config.js", "--silent"],
+  { cwd: root, stdio: "inherit" }
+);
+
+const server = createServer((req, res) => {
+  const name = basename(new URL(req.url, "http://localhost").pathname);
+  if (MODES.includes(name)) {
+    res.setHeader("content-type", "text/html");
+    res.end(`<!doctype html><link rel="icon" href="data:,"><main id="root"></main><script src="/${name}.js"></script>`);
+  } else if (name.endsWith(".js") && existsSync(join(built, name))) {
+    res.setHeader("content-type", "text/javascript");
+    res.end(readFileSync(join(built, name)));
+  } else {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const origin = `http://localhost:${server.address().port}`;
+
+const profile = mkdtempSync(join(tmpdir(), "omt-bench-"));
+const chrome = spawn(chromePath, [
+  "--headless=new",
+  "--remote-debugging-port=0",
+  `--user-data-dir=${profile}`,
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--disable-extensions",
+  "--disable-breakpad",
+  "--disable-background-timer-throttling",
+  "--disable-backgrounding-occluded-windows",
+  "--disable-renderer-backgrounding",
+  "about:blank",
+]);
+
+const endpoint = await new Promise((resolve, reject) => {
+  let log = "";
+  chrome.on("error", reject);
+  chrome.on("exit", () => reject(new Error(`Chrome exited early:\n${log}`)));
+  chrome.stderr.on("data", (chunk) => {
+    log += chunk;
+    const match = log.match(/listening on ws:\/\/([^/]+)/);
+    if (match) resolve(`http://${match[1]}`);
+  });
+});
+
+/** Opens a page in its own tab and returns a DevTools `send` function for it. */
+async function openPage(mode) {
+  const target = await (
+    await fetch(`${endpoint}/json/new?about:blank`, { method: "PUT" })
+  ).json();
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error("Could not connect to the page"));
+  });
+
+  let nextId = 0;
+  let loaded;
+  const load = new Promise((resolve) => (loaded = resolve));
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.method === "Page.loadEventFired") loaded();
+    waiting.get(message.id)?.(message);
+    waiting.delete(message.id);
+  };
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = ++nextId;
+      const timer = setTimeout(
+        () => reject(new Error(`${method} timed out: ${params.expression ?? ""}`)),
+        TIMEOUT
+      );
+      waiting.set(id, ({ result, error }) => {
+        clearTimeout(timer);
+        const failure = error?.message ?? result.exceptionDetails?.exception?.description;
+        failure ? reject(new Error(failure)) : resolve(result);
+      });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+
+  await send("Page.enable");
+  await send("Performance.enable");
+  await send("Page.navigate", { url: `${origin}/${mode}` });
+  await load;
+
+  return {
+    send,
+    evaluate: async (expression) =>
+      (
+        await send("Runtime.evaluate", {
+          expression,
+          awaitPromise: true,
+          returnByValue: true,
+        })
+      ).result.value,
+    metric: async (name) =>
+      (await send("Performance.getMetrics")).metrics.find((m) => m.name === name).value,
+    close: async () => {
+      socket.close();
+      await fetch(`${endpoint}/json/close/${target.id}`);
+    },
+  };
+}
+
+const quantile = (list, q) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))];
+};
+const median = (list) => quantile(list, 0.5);
+
+async function measure(mode, index) {
+  const page = await openPage(mode);
+  try {
+    await page.evaluate(`bench.setup(${index})`);
+    const before = await page.metric("TaskDuration");
+    const result = await page.evaluate(`bench.run(${dispatches})`);
+    const after = await page.metric("TaskDuration");
+    await page.send("HeapProfiler.collectGarbage");
+    return {
+      busy: ((after - before) * 1000) / dispatches,
+      blocked: result.blocked / dispatches,
+      worstFrame: result.worstFrame,
+      latencies: result.latencies,
+      renders: result.renders,
+      heap: (await page.metric("JSHeapUsedSize")) / 2 ** 20,
+      final: result.final,
+    };
+  } finally {
+    await page.close();
+  }
+}
+
+const results = [];
+let version;
+try {
+  version = (await (await fetch(`${endpoint}/json/version`)).json()).Browser;
+  const first = await openPage("main");
+  const cells = await first.evaluate("bench.cells");
+  await first.close();
+
+  const unknown = positionals.filter((name) => !cells.some((c) => c.scenario === name));
+  assert(!unknown.length, `Unknown scenario: ${unknown.join(", ")}`);
+
+  for (const [index, cell] of cells.entries()) {
+    if (positionals.length && !positionals.includes(cell.scenario)) continue;
+    const samples = { main: [], worker: [] };
+    for (let run = 0; run < runs; run++) {
+      // Alternate the order so drift in machine load does not favour one mode.
+      for (const mode of run % 2 ? [...MODES].reverse() : MODES) {
+        samples[mode].push(await measure(mode, index));
+      }
+    }
+    const finals = new Set(MODES.flatMap((mode) => samples[mode].map((s) => s.final)));
+    assert.equal(finals.size, 1, `${cell.scenario} ${cell.size}: modes ended with different UI state`);
+
+    const summary = {};
+    for (const mode of MODES) {
+      summary[mode] = {};
+      for (const key of ["busy", "blocked", "worstFrame", "renders", "heap"]) {
+        summary[mode][key] = median(samples[mode].map((s) => s[key]));
+      }
+      const latencies = samples[mode].flatMap((s) => s.latencies);
+      summary[mode].p50 = median(latencies);
+      summary[mode].p95 = quantile(latencies, 0.95);
+      summary[mode].busyRuns = samples[mode].map((s) => s.busy);
+    }
+    results.push({ ...cell, ...summary });
+    console.log(
+      `${cell.scenario} ${cell.size}: main thread busy ${summary.main.busy.toFixed(1)} -> ${summary.worker.busy.toFixed(1)} ms, latency ${summary.main.p50.toFixed(1)} -> ${summary.worker.p50.toFixed(1)} ms`
+    );
+  }
+} finally {
+  server.close();
+  chrome.removeAllListeners("exit");
+  const exited = new Promise((resolve) => chrome.once("exit", resolve));
+  chrome.kill();
+  await exited;
+  chrome.stderr.destroy(); // Chrome's crash helper can outlive it and hold this pipe open
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+
+const num = (n) => (n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString("en-US"));
+const pair = (row, key) => `${num(row.main[key])} → ${num(row.worker[key])}`;
+
+// Call a winner only when every run of one mode beat every run of the other by at least 10%.
+function verdict({ main, worker }) {
+  if (Math.max(...worker.busyRuns) * 1.1 < Math.min(...main.busyRuns))
+    return `worker, ${num(main.busy / worker.busy)}x less`;
+  if (Math.max(...main.busyRuns) * 1.1 < Math.min(...worker.busyRuns))
+    return `main, ${num(worker.busy / main.busy)}x less`;
+  return "tie";
+}
+
+const lines = [
+  "# Benchmark results",
+  "",
+  `${version}, ${cpus()[0].model}, ${new Date().toISOString().slice(0, 10)}. Median of ${runs} runs, ${dispatches} dispatches each; latency percentiles pool every run.`,
+  "",
+  "Every cell reads **main thread store → worker store**. Lower is better. Regenerate with `npm run bench`.",
+];
+for (const name of new Set(results.map((r) => r.scenario))) {
+  const rows = results.filter((r) => r.scenario === name);
+  lines.push(
+    "",
+    `## ${name}`,
+    "",
+    rows[0].question,
+    "",
+    `| ${rows[0].unit} | main thread busy, ms/dispatch | less main thread work | blocked, ms/dispatch | worst frame, ms | update latency p50, ms | p95, ms | renders/dispatch | main heap, MB |`,
+    "|---:|---:|:---|---:|---:|---:|---:|---:|---:|",
+    ...rows.map(
+      (r) =>
+        `| ${r.size.toLocaleString("en-US")} | ${pair(r, "busy")} | ${verdict(r)} | ${pair(r, "blocked")} | ${pair(r, "worstFrame")} | ${pair(r, "p50")} | ${pair(r, "p95")} | ${pair(r, "renders")} | ${pair(r, "heap")} |`
+    )
+  );
+}
+const markdown = lines.join("\n") + "\n";
+console.log("\n" + markdown);
+// A filtered run is for exploring, so only a full one replaces the saved results.
+if (!positionals.length) writeFileSync(join(root, "bench/RESULTS.md"), markdown);

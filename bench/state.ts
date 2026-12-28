@@ -1,0 +1,117 @@
+import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createWorkerSelector } from "../src";
+
+// `v` is the tick that last wrote the record. Components report it on commit,
+// which is how the harness knows when an update has reached the screen.
+export interface Item {
+  id: number;
+  v: number;
+  group: number;
+  price: number;
+  qty: number;
+  name: string;
+}
+
+export interface BenchState {
+  tick: number;
+  ids: number[];
+  items: Record<number, Item>;
+}
+
+export function makeItems(n: number, v: number): Item[] {
+  return Array.from({ length: n }, (_, id) => ({
+    id,
+    v,
+    group: id % 12,
+    price: (id * 7919) % 1000,
+    qty: (id * 31) % 50,
+    name: `Item number ${id}`,
+  }));
+}
+
+function load(items: Item[], tick: number): BenchState {
+  return {
+    tick,
+    ids: items.map((item) => item.id),
+    items: Object.fromEntries(items.map((item) => [item.id, item])),
+  };
+}
+
+const initialState: BenchState = { tick: 0, ids: [], items: {} };
+
+const slice = createSlice({
+  name: "bench",
+  initialState,
+  reducers: {
+    // Generates the data where the store lives, so worker mode never holds it on the main thread.
+    seed: (_, { payload }: PayloadAction<number>) =>
+      load(makeItems(payload, 0), 0),
+    touchOne: (
+      state,
+      { payload }: PayloadAction<{ tick: number; id: number }>
+    ) => {
+      const item = state.items[payload.id]!;
+      state.tick = item.v = payload.tick;
+      item.price = (item.price + 137) % 1000;
+    },
+    updateAll: (state, { payload }: PayloadAction<{ tick: number }>) => {
+      state.tick = payload.tick;
+      for (const id of state.ids) {
+        const item = state.items[id]!;
+        item.v = payload.tick;
+        item.price = (item.price + 137) % 1000;
+      }
+    },
+    ingest: (
+      _,
+      { payload }: PayloadAction<{ tick: number; items: Item[] }>
+    ) => load(payload.items, payload.tick),
+  },
+});
+
+export const { seed, touchOne, updateAll, ingest } = slice.actions;
+export const reducer = slice.reducer;
+
+const allItems = (state: BenchState) => state.items;
+const allIds = (state: BenchState) => state.ids;
+const version = (state: BenchState) => state.tick;
+
+// A dashboard style selector: filter, group, and sort everything, return a little.
+const report = createSelector(allItems, allIds, version, (items, ids, v) => {
+  const totals: Record<number, number> = {};
+  const matches: Item[] = [];
+  for (const id of ids) {
+    const item = items[id]!;
+    totals[item.group] = (totals[item.group] ?? 0) + item.price * item.qty;
+    if (item.qty > 10) matches.push(item);
+  }
+  matches.sort((a, b) => b.price * b.qty - a.price * a.qty || a.id - b.id);
+  return { v, totals, top: matches.slice(0, 20) };
+});
+
+const summary = createSelector(allItems, allIds, version, (items, ids, v) => ({
+  v,
+  count: ids.length,
+  last: items[ids.length - 1]!.price,
+}));
+
+const row = (state: BenchState, id: number) => state.items[id]!;
+
+const page = createSelector(
+  allItems,
+  allIds,
+  version,
+  (_: BenchState, count: number) => count,
+  (items, ids, v, count) => ({
+    v,
+    rows: ids.slice(0, count).map((id) => items[id]!),
+  })
+);
+
+export const selectors = {
+  version: createWorkerSelector("version", version),
+  report: createWorkerSelector("report", report),
+  summary: createWorkerSelector("summary", summary),
+  row: createWorkerSelector("row", row),
+  page: createWorkerSelector("page", page),
+} as const;
