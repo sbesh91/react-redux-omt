@@ -6,7 +6,7 @@ import {
   PayloadAction,
 } from "@reduxjs/toolkit";
 import { createCachedSelector } from "re-reselect";
-import { createWorkerSelector } from "../../src/worker-functions";
+import { createWorkerSelector } from "../../src";
 
 export interface Message {
   id: number;

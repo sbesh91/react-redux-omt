@@ -2,15 +2,17 @@
 
 `react-redux` is a great library for state management. At a certain point, you may want to store an awful lot of data in redux. This can lead to storing lots of memory on the main thread. With this in mind, I constructed a few functions that will help you move your redux store off the main thread and into a worker
 
-![Bar chart of main thread work per update for seven real-world screens, comparing react-redux with react-redux-omt](bench/results.svg)
+![Bar chart of main thread work per update for nine real-world screens, comparing react-redux with react-redux-omt](bench/results.svg)
 
-The worker helps when reducers and selectors do real work over a lot of data. It does not make each update arrive sooner. It makes no clear difference when the store is small or rendering is most of the cost, and it is slightly slower when a page mounts around a thousand connected components at once. See [Limits](#limits) before adopting it and [Benchmarks](#benchmarks) for how this is measured.
+The worker helps when reducers and selectors do real work over a lot of data. It helps most when [loading data](#load-data-in-the-worker), because parsing the response moves off the main thread too. It makes no clear difference when the store is small or rendering is most of the cost. Small updates can arrive a fraction of a millisecond later, and a page that shows around a thousand new connected components at once costs about a tenth more main thread work and takes a few milliseconds longer to fill in. See [Limits](#limits) before adopting it and [Benchmarks](#benchmarks) for how this is measured.
 
 ## Install
 
 ```
 npm i react-redux-omt
 ```
+
+It needs React 18 or later. Build the page and the worker with the same version of this library, since they talk to each other.
 
 ## Demo
 
@@ -128,6 +130,8 @@ Two of our functions are used here.
 
 `useWorkerSelector` is my version of `useSelector`. The api is designed to have the user pass a reference to your selector function and the parameters it requires to run. This way, we can avoid the problem of sending a function over to our worker thread since we can look up the selector by name on the worker side.
 
+It returns an object whose `value` is the current result. Until the worker first replies, `value` is the `defaultValue`, or `undefined` without one. When `params` change, the last value stays until the new one arrives. Components that read the same selector with the same params share one subscription, and a value stays up to date for at least five seconds after its last component unmounts, so going back to a page shows it right away.
+
 `dispatch` is the same basic function as `useDispatch` gives you, but without the hook to get a reference to it. You can pass your exported actions to it exactly as you would with `useDispatch` and `react-redux` on the main thread
 
 ```typescript
@@ -152,10 +156,10 @@ const CounterDemo = () => {
     <div>
       <h1>Welcome</h1>
       <p>The current counter is: {one.value}</p>
-      <p>A modification of that value is: {two}</p>
-      <p>What about a different modification: {three}</p>
-      <p>Here's yet another different modification: {four}</p>
-      <p>{five}</p>
+      <p>A modification of that value is: {two.value}</p>
+      <p>What about a different modification: {three.value}</p>
+      <p>Here's yet another different modification: {four.value}</p>
+      <p>{five.value}</p>
       <button onClick={() => dispatch(increment(2))}>+</button>
       <button onClick={() => dispatch(decrement(2))}>-</button>
     </div>
@@ -174,10 +178,34 @@ const worker = new Worker(new URL("store.ts", import.meta.url), {
 initializeWorkerStoreListener(worker);
 ```
 
+## Load data in the worker
+
+Wrap a thunk with `createWorkerThunk` and it runs in the worker, so fetching and parsing a response never touch the main thread. As with selectors, the name must match the key.
+
+```typescript
+const loadPosts = (page: number) => async (dispatch, getState: () => RootState) => {
+  const response = await fetch(`/posts?page=${page}`);
+  dispatch(postsLoaded(await response.json()));
+};
+
+export const thunks = {
+  loadPosts: createWorkerThunk("loadPosts", loadPosts),
+} as const;
+
+// In the worker
+initializeWorkerStore(store, selectors, thunks);
+
+// In a component
+dispatch(thunks.loadPosts(2));
+```
+
+The arguments are copied to the worker, so they must be plain data. `dispatch` returns nothing: keep loading and error state in the store and read it with a selector. An error the thunk does not catch shows up in the worker's console.
+
 ## Limits
 
 - **Text inputs:** keep the text in component state and dispatch changes from there. An input whose `value` comes straight from `useWorkerSelector` loses characters during fast typing and moves the cursor to the end, because the new value arrives after React has already restored the old one.
-- **Thunks:** `dispatch` accepts plain actions only. Functions cannot be sent to a worker.
+- **Thunks:** `dispatch` accepts plain actions and [worker thunks](#load-data-in-the-worker). Other functions cannot be sent to a worker.
+- **Browser APIs:** worker thunks have `fetch` and `indexedDB`, but no `window`, `document`, or `localStorage`.
 - **RTK Query hooks:** they need a store on the main thread.
 
 ## Benchmarks
@@ -190,7 +218,7 @@ npm run bench -- derive fanout-one --runs=1 --dispatches=10
 
 There are two groups of scenarios:
 
-- **Real-world screens** are small Redux Toolkit apps with several slices, normalized data, and memoized selectors: product search, a scrolling data grid, live prices, chat, a task board, a page switch, and a form. They are driven through the page by typing, scrolling, and clicking. The chart shows these.
+- **Real-world screens** are small Redux Toolkit apps with several slices, normalized data, and memoized selectors: product search, a scrolling data grid, live prices, chat, a task board, a page switch, a paged list, loading data, and a form. They are driven through the page by typing, scrolling, and clicking. The chart shows these.
 - **Single costs** repeat one component to isolate one thing, such as a slow selector or many subscribers.
 
 Naming scenarios runs only those and leaves the saved results alone. Set `CHROME_PATH` if Chrome is not in its default location.

@@ -6,7 +6,7 @@ import { Cell, cells, Probe } from "./scenarios";
 import type { Selectors } from "./store";
 
 export interface Mode {
-  dispatch: (action: Action) => void;
+  dispatch: (action: Action) => unknown;
   useValue: (selector: keyof Selectors, params: unknown[]) => unknown;
   wrap: (children: React.ReactElement) => React.ReactElement;
 }
@@ -169,6 +169,8 @@ export function install(mode: Mode) {
       })),
       setup,
       run,
+      where: () =>
+        `at update ${tick}, page ${document.visibilityState}, showing: ${root.innerText.slice(0, 200)}`,
     },
   });
 }

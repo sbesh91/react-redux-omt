@@ -4,7 +4,7 @@ import {
   createSlice,
   PayloadAction,
 } from "@reduxjs/toolkit";
-import { createWorkerSelector } from "../../src/worker-functions";
+import { createWorkerSelector } from "../../src";
 
 type Fields = Record<string, string>;
 export const field = (i: number) => `field-${i}`;

@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
-// Not from "../src": that also loads signals, which patches React on the main thread page.
-import { createWorkerSelector } from "../src/worker-functions";
+import { createWorkerSelector } from "../src";
 
 // `v` is the tick that last wrote the record. Components report it on commit,
 // which is how the harness knows when an update has reached the screen.

@@ -1,12 +1,20 @@
 import React from "react";
 import { Provider, useSelector } from "react-redux";
 import { install } from "./harness";
-import { createStore, RootState, selectors } from "./store";
+import { WORKER_THUNK, WorkerThunk, WorkerThunkAction } from "../src/types";
+import { createStore, RootState, selectors, thunks } from "./store";
 
 const store = createStore();
 
 install({
-  dispatch: store.dispatch,
+  // The same thunk, run by Redux Toolkit's middleware on this thread.
+  dispatch: (action) => {
+    if (action.type !== WORKER_THUNK) return store.dispatch(action);
+    const { name, args } = action as WorkerThunkAction;
+    return store.dispatch(
+      (thunks as Record<string, WorkerThunk>)[name]!.fn(...args) as any
+    );
+  },
   useValue: (selector, params) => {
     const fn = selectors[selector].fn as (
       state: RootState,

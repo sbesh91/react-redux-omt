@@ -8,7 +8,9 @@ import { formApp } from "./apps/form";
 import { seedForm } from "./apps/form.state";
 import { gridApp } from "./apps/grid";
 import { seedGrid } from "./apps/grid.state";
-import { pagesApp } from "./apps/pages";
+import { loadApp } from "./apps/load";
+import { seedLoad } from "./apps/load.state";
+import { browseApp, pagesApp } from "./apps/pages";
 import { seedPages } from "./apps/pages.state";
 import { pricesApp } from "./apps/prices";
 import { seedPrices } from "./apps/prices.state";
@@ -125,10 +127,30 @@ export const cells: Cell[] = [
   ...scenario(
     "pages",
     "Page switch",
-    "Clicking a link replaces a page of connected components with another page of them.",
+    "Clicking a link goes back and forth between two pages of connected components.",
     "components",
     [100, 1_000],
     (components) => ({ seed: seedPages(components), ...pagesApp(components) })
+  ),
+  ...scenario(
+    "browse",
+    "Next page",
+    "Clicking Next shows another page of a list. Every row is a connected component whose record was never on screen before.",
+    "components",
+    [100, 1_000],
+    // More pages than a default run visits, so none comes up twice.
+    (components) => ({
+      seed: seedPages(components * 50),
+      ...browseApp(components, 50),
+    })
+  ),
+  ...scenario(
+    "load",
+    "Loading data",
+    "Clicking Refresh runs a thunk that fetches a JSON response and stores all of it. The screen shows the count and the top 20.",
+    "posts",
+    [5_000, 50_000],
+    (posts) => ({ seed: seedLoad(posts), ...loadApp })
   ),
   ...scenario(
     "form",

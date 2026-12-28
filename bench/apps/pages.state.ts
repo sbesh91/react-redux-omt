@@ -5,7 +5,7 @@ import {
   createSlice,
   PayloadAction,
 } from "@reduxjs/toolkit";
-import { createWorkerSelector } from "../../src/worker-functions";
+import { createWorkerSelector } from "../../src";
 
 interface Contact {
   id: number;

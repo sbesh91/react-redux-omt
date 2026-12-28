@@ -1,4 +1,4 @@
 import { initializeWorkerStore } from "../src";
-import { createStore, selectors } from "./store";
+import { createStore, selectors, thunks } from "./store";
 
-initializeWorkerStore(createStore(), selectors);
+initializeWorkerStore(createStore(), selectors, thunks);

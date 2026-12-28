@@ -62,3 +62,28 @@ export const pagesApp = (components: number) => {
     done: (tick: number) => !!text(`${pageAt(tick)}-${components - 1}`),
   };
 };
+
+/** Every page is a set of components whose values were never read before. */
+export const browseApp = (components: number, pages: number) => {
+  const first = (tick: number) => (tick % pages) * components;
+  return {
+    App: () => {
+      const [page, setPage] = useState(0);
+      return (
+        <>
+          <button id="next" onClick={() => setPage(page + 1)}>
+            Next
+          </button>
+          <ul>
+            {Array.from({ length: components }, (_, i) => (
+              <ContactCard key={first(page) + i} id={first(page) + i} />
+            ))}
+          </ul>
+        </>
+      );
+    },
+    step: () => document.getElementById("next")!.click(),
+    done: (tick: number) =>
+      !!text(`contact-${first(tick) + components - 1}`),
+  };
+};

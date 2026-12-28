@@ -23,7 +23,7 @@ assert(runs > 0 && dispatches > 0, "--runs and --dispatches must be positive num
 const root = fileURLToPath(new URL("..", import.meta.url));
 const built = join(root, "node_modules/.cache/omt-bench");
 const MODES = ["main", "worker"];
-const TIMEOUT = 180_000;
+const TIMEOUT = 60_000 + dispatches * 500;
 
 const chromePath = [
   process.env.CHROME_PATH,
@@ -41,9 +41,26 @@ execFileSync(
   { cwd: root, stdio: "inherit" }
 );
 
+const posts = (count) =>
+  JSON.stringify(
+    Array.from({ length: count }, (_, id) => ({
+      id,
+      author: `Author ${id % 500}`,
+      title: `Post number ${id}`,
+      likes: (id * 7919) % 10_007,
+    }))
+  );
+const responses = new Map();
+
 const server = createServer((req, res) => {
-  const name = basename(new URL(req.url, "http://localhost").pathname);
-  if (MODES.includes(name)) {
+  const { pathname } = new URL(req.url, "http://localhost");
+  const name = basename(pathname);
+  if (pathname.startsWith("/posts/")) {
+    if (!responses.has(name)) responses.set(name, posts(Number(name)));
+    res.setHeader("content-type", "application/json");
+    res.setHeader("cache-control", "no-store");
+    res.end(responses.get(name));
+  } else if (MODES.includes(name)) {
     res.setHeader("content-type", "text/html");
     res.end(`<!doctype html><link rel="icon" href="data:,"><main id="root"></main><script src="/${name}.js"></script>`);
   } else if (name.endsWith(".js") && existsSync(join(built, name))) {
@@ -103,12 +120,12 @@ async function openPage(mode) {
     waiting.get(message.id)?.(message);
     waiting.delete(message.id);
   };
-  const send = (method, params = {}) =>
+  const send = (method, params = {}, timeout = TIMEOUT) =>
     new Promise((resolve, reject) => {
       const id = ++nextId;
       const timer = setTimeout(
         () => reject(new Error(`${method} timed out: ${params.expression ?? ""}`)),
-        TIMEOUT
+        timeout
       );
       waiting.set(id, ({ result, error }) => {
         clearTimeout(timer);
@@ -122,16 +139,18 @@ async function openPage(mode) {
   await send("Performance.enable");
   await send("Page.navigate", { url: `${origin}/${mode}` });
   await load;
+  // A tab behind another one gets no animation frames.
+  await send("Page.bringToFront");
 
   return {
     send,
-    evaluate: async (expression) =>
+    evaluate: async (expression, timeout) =>
       (
-        await send("Runtime.evaluate", {
-          expression,
-          awaitPromise: true,
-          returnByValue: true,
-        })
+        await send(
+          "Runtime.evaluate",
+          { expression, awaitPromise: true, returnByValue: true },
+          timeout
+        )
       ).result.value,
     metric: async (name) =>
       (await send("Performance.getMetrics")).metrics.find((m) => m.name === name).value,
@@ -148,7 +167,7 @@ const quantile = (list, q) => {
 };
 const median = (list) => quantile(list, 0.5);
 
-async function measure(mode, index) {
+async function measure(mode, index, name) {
   const page = await openPage(mode);
   try {
     await page.evaluate(`bench.setup(${index})`);
@@ -165,6 +184,9 @@ async function measure(mode, index) {
       heap: (await page.metric("JSHeapUsedSize")) / 2 ** 20,
       final: result.final,
     };
+  } catch (error) {
+    const where = await page.evaluate("bench.where()", 5_000).catch(() => "page not responding");
+    throw new Error(`${name} on the ${mode} page failed ${where}`, { cause: error });
   } finally {
     await page.close();
   }
@@ -213,7 +235,7 @@ try {
     for (let run = 0; run < runs; run++) {
       // Alternate the order so drift in machine load does not favour one mode.
       for (const mode of run % 2 ? [...MODES].reverse() : MODES) {
-        samples[mode].push(await measure(mode, index));
+        samples[mode].push(await measure(mode, index, `${cell.scenario} ${cell.size}`));
       }
     }
     const finals = new Set(MODES.flatMap((mode) => samples[mode].map((s) => s.final)));
