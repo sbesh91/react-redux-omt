@@ -4,7 +4,7 @@
 
 ![Bar chart of main thread work per update for seven real-world screens, comparing react-redux with react-redux-omt](bench/results.svg)
 
-The worker helps when reducers and selectors do real work over a lot of data. It does not make each update arrive sooner. It makes no clear difference when the store is small or rendering is most of the cost, and it is slower when a page mounts around a thousand connected components at once. See [Limits](#limits) before adopting it and [Benchmarks](#benchmarks) for how this is measured.
+The worker helps when reducers and selectors do real work over a lot of data. It does not make each update arrive sooner. It makes no clear difference when the store is small or rendering is most of the cost, and it is slightly slower when a page mounts around a thousand connected components at once. See [Limits](#limits) before adopting it and [Benchmarks](#benchmarks) for how this is measured.
 
 ## Install
 

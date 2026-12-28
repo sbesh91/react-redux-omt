@@ -6,7 +6,8 @@ export type MessageType =
       action: Action;
     }
   | { type: "subscribe"; selector: SelectorReference; uuid: string }
-  | { type: "unsubscribe"; uuid: string };
+  | { type: "unsubscribe"; uuid: string }
+  | { type: "flush" };
 
 export type SelectorReference = {
   selector: string;

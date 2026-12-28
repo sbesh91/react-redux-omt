@@ -1,5 +1,6 @@
 import {
   initializeWorkerStoreListener,
+  subscribe,
   subscribers,
   dispatch,
 } from "../src/main-thread-functions";
@@ -33,6 +34,28 @@ describe("initialize worker store listener", () => {
     assert.doesNotThrow(() =>
       worker.onmessage({ data: [{ uuid: "gone", value: 1 }] })
     );
+  });
+
+  it("should ask for first values once per batch of subscriptions", async () => {
+    const sent: { type: string }[] = [];
+    initializeWorkerStoreListener({
+      addEventListener() {},
+      postMessage: (message: { type: string }) => sent.push(message),
+    } as any);
+
+    const first = { selector: "one", params: [] };
+    const unsubscribe = subscribe(first, () => {});
+    subscribe({ selector: "two", params: [1] }, () => {});
+    await Promise.resolve();
+    unsubscribe();
+    subscribe(first, () => {});
+    await Promise.resolve();
+
+    assert.deepStrictEqual(
+      sent.map(({ type }) => type),
+      ["subscribe", "subscribe", "flush", "unsubscribe", "subscribe", "flush"]
+    );
+    assert.strictEqual(subscribers.size, 2);
   });
 
   it("dispatch should send actions to the worker", () => {

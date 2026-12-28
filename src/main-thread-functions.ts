@@ -4,6 +4,7 @@ import useDeepCompareEffect from "use-deep-compare-effect";
 import {
   FunctionParameters,
   SelectorFunction,
+  SelectorReference,
   SelectorReturn,
   WorkerSelector,
 } from "./types";
@@ -20,6 +21,32 @@ function initializeWorkerStoreListener(w: Worker) {
       data.forEach(({ uuid, value }) => subscribers.get(uuid)?.(value));
     }
   );
+}
+
+let flushQueued = false;
+
+function subscribe(
+  selector: SelectorReference,
+  onValue: (value: unknown) => void
+) {
+  const uuid = crypto.randomUUID();
+  subscribers.set(uuid, onValue);
+  worker?.postMessage({ type: "subscribe", uuid, selector });
+
+  // React runs the effects of one commit together, so everything that mounted
+  // with this component gets its first value in the same message.
+  if (!flushQueued) {
+    flushQueued = true;
+    queueMicrotask(() => {
+      flushQueued = false;
+      worker?.postMessage({ type: "flush" });
+    });
+  }
+
+  return () => {
+    subscribers.delete(uuid);
+    worker?.postMessage({ type: "unsubscribe", uuid });
+  };
 }
 
 function dispatch(action: Action) {
@@ -59,28 +86,19 @@ function useWorkerSelector<
   const params = options && "params" in options ? options.params : [];
   const state = useSignal(defaultValue);
 
-  useDeepCompareEffect(() => {
-    const uuid = crypto.randomUUID();
-    subscribers.set(uuid, (value) => {
-      state.value = value as Return;
-    });
-
-    worker?.postMessage({
-      type: "subscribe",
-      uuid,
-      selector: { selector: selector.name, params },
-    });
-
-    return () => {
-      subscribers.delete(uuid);
-      worker?.postMessage({ type: "unsubscribe", uuid });
-    };
-  }, [selector, params]);
+  useDeepCompareEffect(
+    () =>
+      subscribe({ selector: selector.name, params }, (value) => {
+        state.value = value as Return;
+      }),
+    [selector, params]
+  );
 
   return state;
 }
 
 export {
+  subscribe,
   subscribers,
   useWorkerSelector,
   initializeWorkerStoreListener,

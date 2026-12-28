@@ -9,6 +9,8 @@ import {
 
 const listeners = new Map<string, SelectorReference>();
 const lastSent = new Map<string, unknown>();
+// Subscriptions still waiting for their first value.
+const pending = new Map<string, SelectorReference>();
 
 function initializeWorkerStore<T>(
   store: ToolkitStore<T>,
@@ -21,10 +23,17 @@ function initializeWorkerStore<T>(
         break;
       case "subscribe":
         listeners.set(data.uuid, data.selector);
-        sendResults([[data.uuid, data.selector]]);
+        pending.set(data.uuid, data.selector);
         break;
+      case "flush": {
+        const targets = [...pending];
+        pending.clear();
+        sendResults(targets);
+        break;
+      }
       case "unsubscribe":
         listeners.delete(data.uuid);
+        pending.delete(data.uuid);
         lastSent.delete(data.uuid);
         break;
     }
@@ -34,29 +43,48 @@ function initializeWorkerStore<T>(
     sendResults(listeners);
   });
 
-  // One message per store change lets React commit every result in a single render.
+  // One message per batch lets React commit every result in a single render.
   function sendResults(targets: Iterable<[string, SelectorReference]>) {
     const results: SelectorReturn<unknown>[] = [];
+    const errors: unknown[] = [];
 
-    try {
-      for (const [uuid, { selector: name, params }] of targets) {
-        const selector: SelectorFunction<T> | undefined = selectors?.[name]?.fn;
+    for (const [uuid, { selector: name, params }] of targets) {
+      const selector: SelectorFunction<T> | undefined = selectors?.[name]?.fn;
 
-        if (selector) {
+      if (selector) {
+        try {
           const value = selector(store.getState(), ...params);
 
           if (!lastSent.has(uuid) || !Object.is(lastSent.get(uuid), value)) {
             results.push({ uuid, value });
           }
+        } catch (error) {
+          errors.push(error);
         }
       }
-    } finally {
-      // A selector that throws must not hold back the results before it.
-      if (results.length) postMessage(results);
-      // Recorded after posting, so results that failed to post are sent again.
-      results.forEach(({ uuid, value }) => lastSent.set(uuid, value));
     }
+
+    try {
+      post(results);
+    } catch {
+      // One result that cannot be cloned must not hold back the others.
+      for (const result of results) {
+        try {
+          post([result]);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+    }
+
+    if (errors.length) throw errors[0];
   }
+}
+
+function post(results: SelectorReturn<unknown>[]) {
+  if (results.length) postMessage(results);
+  // Recorded after posting, so results that failed to post are sent again.
+  results.forEach(({ uuid, value }) => lastSent.set(uuid, value));
 }
 
 function createWorkerSelector<T extends SelectorFunction<Parameters<T>[0]>>(
