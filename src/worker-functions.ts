@@ -3,10 +3,12 @@ import {
   SelectorReference,
   MessageType,
   SelectorFunction,
+  SelectorReturn,
   WorkerSelector,
 } from "./types";
 
 const listeners = new Map<string, SelectorReference>();
+const lastSent = new Map<string, unknown>();
 
 function initializeWorkerStore<T>(
   store: ToolkitStore<T>,
@@ -19,30 +21,40 @@ function initializeWorkerStore<T>(
         break;
       case "subscribe":
         listeners.set(data.uuid, data.selector);
-        runSelector(data.selector, data.uuid);
+        sendResults([[data.uuid, data.selector]]);
         break;
       case "unsubscribe":
         listeners.delete(data.uuid);
+        lastSent.delete(data.uuid);
         break;
     }
   });
 
   store.subscribe(() => {
-    listeners.forEach(runSelector);
+    sendResults(listeners);
   });
 
-  function runSelector(value: SelectorReference, key: string) {
-    const selector: SelectorFunction<T> | undefined =
-      selectors?.[value.selector]?.fn;
-    const params = value.params;
+  // One message per store change lets React commit every result in a single render.
+  function sendResults(targets: Iterable<[string, SelectorReference]>) {
+    const results: SelectorReturn<unknown>[] = [];
 
-    if (selector) {
-      const returnValue = selector(store.getState(), ...params);
+    try {
+      for (const [uuid, { selector: name, params }] of targets) {
+        const selector: SelectorFunction<T> | undefined = selectors?.[name]?.fn;
 
-      postMessage({
-        uuid: key,
-        value: returnValue,
-      });
+        if (selector) {
+          const value = selector(store.getState(), ...params);
+
+          if (!lastSent.has(uuid) || !Object.is(lastSent.get(uuid), value)) {
+            results.push({ uuid, value });
+          }
+        }
+      }
+    } finally {
+      // A selector that throws must not hold back the results before it.
+      if (results.length) postMessage(results);
+      // Recorded after posting, so results that failed to post are sent again.
+      results.forEach(({ uuid, value }) => lastSent.set(uuid, value));
     }
   }
 }

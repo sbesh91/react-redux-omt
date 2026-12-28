@@ -2,6 +2,10 @@
 
 `react-redux` is a great library for state management. At a certain point, you may want to store an awful lot of data in redux. This can lead to storing lots of memory on the main thread. With this in mind, I constructed a few functions that will help you move your redux store off the main thread and into a worker
 
+![Bar chart of main thread work per dispatch for each benchmark scenario, comparing react-redux with react-redux-omt](bench/results.svg)
+
+The worker keeps the page responsive while the store is busy. It does not make each update arrive sooner. See [Benchmarks](#benchmarks) for how this is measured.
+
 ## Install
 
 ```
@@ -169,3 +173,20 @@ const worker = new Worker(new URL("store.ts", import.meta.url), {
 });
 initializeWorkerStoreListener(worker);
 ```
+
+## Benchmarks
+
+`npm run bench` runs the same store, selectors, and components in headless Chrome twice: once with `react-redux` on the main thread and once with this library. It writes [bench/RESULTS.md](bench/RESULTS.md) and the chart at the top of this page.
+
+```
+npm run bench -- derive fanout-one --runs=1 --dispatches=10
+```
+
+Naming scenarios runs only those and leaves the saved results alone. Set `CHROME_PATH` if Chrome is not in its default location.
+
+- **Main thread busy** is Chrome's own count of main thread task time per dispatch. This is what the library is meant to reduce.
+- **Blocked** is the part of long tasks beyond 50 ms, when the page cannot respond to input.
+- **Update latency** is the time from a dispatch being due to React committing the new value.
+- **Main heap** is the main thread's JavaScript heap after garbage collection. The worker's own heap is not included.
+
+Scenarios live in `bench/scenarios.ts`. Every page load is a fresh tab, and the run fails if the two modes end with different UI state.
