@@ -1,14 +1,20 @@
 {
   "name": "react-redux-omt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Tools for running actions, selectors, and redux off the main thread.",
   "type": "module",
   "source": "./src/index.ts",
-  "main": "./out/index.js",
+  "main": "./out/index.cjs",
+  "module": "./out/index.esm.js",
   "types": "./out/index.d.ts",
+  "exports": {
+    "types": "./out/index.d.ts",
+    "import": "./out/index.esm.js",
+    "require": "./out/index.cjs"
+  },
   "scripts": {
     "clean": "rm -rf out && rm -rf docs",
-    "build": "npm run clean && microbundle && npm run demo",
+    "build": "npm run clean && microbundle --tsconfig tsconfig.build.json && npm run demo",
     "test": "ts-mocha --exit",
     "bench": "node bench/run.mjs",
     "deploy": "np",

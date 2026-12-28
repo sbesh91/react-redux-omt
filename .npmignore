@@ -6,5 +6,6 @@ dist
 rollup.config.js
 babel.config.json
 tsconfig.json
+tsconfig.build.json
 test
 .mocharc.json

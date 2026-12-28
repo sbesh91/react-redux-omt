@@ -86,7 +86,7 @@ define(['exports'], (function (exports) { 'use strict';
 
 	var React = /*@__PURE__*/getDefaultExportFromCjs(exports.reactExports);
 
-	function n$1(n){for(var r=arguments.length,t=Array(r>1?r-1:0),e=1;e<r;e++)t[e-1]=arguments[e];throw Error("[Immer] minified error nr: "+n+(t.length?" "+t.map((function(n){return "'"+n+"'"})).join(","):"")+". Find the full error at: https://bit.ly/3cXEKWf")}function r$1(n){return !!n&&!!n[Q]}function t$1(n){var r;return !!n&&(function(n){if(!n||"object"!=typeof n)return !1;var r=Object.getPrototypeOf(n);if(null===r)return !0;var t=Object.hasOwnProperty.call(r,"constructor")&&r.constructor;return t===Object||"function"==typeof t&&Function.toString.call(t)===Z}(n)||Array.isArray(n)||!!n[L]||!!(null===(r=n.constructor)||void 0===r?void 0:r[L])||s$2(n)||v$2(n))}function i$2(n,r,t){void 0===t&&(t=!1),0===o$1(n)?(t?Object.keys:nn)(n).forEach((function(e){t&&"symbol"==typeof e||r(e,n[e],n);})):n.forEach((function(t,e){return r(e,t,n)}));}function o$1(n){var r=n[Q];return r?r.i>3?r.i-4:r.i:Array.isArray(n)?1:s$2(n)?2:v$2(n)?3:0}function u$2(n,r){return 2===o$1(n)?n.has(r):Object.prototype.hasOwnProperty.call(n,r)}function a$1(n,r){return 2===o$1(n)?n.get(r):n[r]}function f$1(n,r,t){var e=o$1(n);2===e?n.set(r,t):3===e?n.add(t):n[r]=t;}function c$1(n,r){return n===r?0!==n||1/n==1/r:n!=n&&r!=r}function s$2(n){return X&&n instanceof Map}function v$2(n){return q&&n instanceof Set}function p$1(n){return n.o||n.t}function l$1(n){if(Array.isArray(n))return Array.prototype.slice.call(n);var r=rn(n);delete r[Q];for(var t=nn(r),e=0;e<t.length;e++){var i=t[e],o=r[i];!1===o.writable&&(o.writable=!0,o.configurable=!0),(o.get||o.set)&&(r[i]={configurable:!0,writable:!0,enumerable:o.enumerable,value:n[i]});}return Object.create(Object.getPrototypeOf(n),r)}function d$2(n,e){return void 0===e&&(e=!1),y$2(n)||r$1(n)||!t$1(n)||(o$1(n)>1&&(n.set=n.add=n.clear=n.delete=h$1),Object.freeze(n),e&&i$2(n,(function(n,r){return d$2(r,!0)}),!0)),n}function h$1(){n$1(2);}function y$2(n){return null==n||"object"!=typeof n||Object.isFrozen(n)}function b$2(r){var t=tn[r];return t||n$1(18,r),t}function m$1(n,r){tn[n]||(tn[n]=r);}function _$1(){return U}function j$1(n,r){r&&(b$2("Patches"),n.u=[],n.s=[],n.v=r);}function O(n){g$2(n),n.p.forEach(S$1),n.p=null;}function g$2(n){n===U&&(U=n.l);}function w(n){return U={p:[],l:U,h:n,m:!0,_:0}}function S$1(n){var r=n[Q];0===r.i||1===r.i?r.j():r.O=!0;}function P(r,e){e._=e.p.length;var i=e.p[0],o=void 0!==r&&r!==i;return e.h.g||b$2("ES5").S(e,r,o),o?(i[Q].P&&(O(e),n$1(4)),t$1(r)&&(r=M(e,r),e.l||x$1(e,r)),e.u&&b$2("Patches").M(i[Q].t,r,e.u,e.s)):r=M(e,i,[]),O(e),e.u&&e.v(e.u,e.s),r!==H?r:void 0}function M(n,r,t){if(y$2(r))return r;var e=r[Q];if(!e)return i$2(r,(function(i,o){return A(n,e,r,i,o,t)}),!0),r;if(e.A!==n)return r;if(!e.P)return x$1(n,e.t,!0),e.t;if(!e.I){e.I=!0,e.A._--;var o=4===e.i||5===e.i?e.o=l$1(e.k):e.o,u=o,a=!1;3===e.i&&(u=new Set(o),o.clear(),a=!0),i$2(u,(function(r,i){return A(n,e,o,r,i,t,a)})),x$1(n,o,!1),t&&n.u&&b$2("Patches").N(e,t,n.u,n.s);}return e.o}function A(e,i,o,a,c,s,v){if(r$1(c)){var p=M(e,c,s&&i&&3!==i.i&&!u$2(i.R,a)?s.concat(a):void 0);if(f$1(o,a,p),!r$1(p))return;e.m=!1;}else v&&o.add(c);if(t$1(c)&&!y$2(c)){if(!e.h.D&&e._<1)return;M(e,c),i&&i.A.l||x$1(e,c);}}function x$1(n,r,t){void 0===t&&(t=!1),!n.l&&n.h.D&&n.m&&d$2(r,t);}function z(n,r){var t=n[Q];return (t?p$1(t):n)[r]}function I(n,r){if(r in n)for(var t=Object.getPrototypeOf(n);t;){var e=Object.getOwnPropertyDescriptor(t,r);if(e)return e;t=Object.getPrototypeOf(t);}}function k(n){n.P||(n.P=!0,n.l&&k(n.l));}function E(n){n.o||(n.o=l$1(n.t));}function N(n,r,t){var e=s$2(r)?b$2("MapSet").F(r,t):v$2(r)?b$2("MapSet").T(r,t):n.g?function(n,r){var t=Array.isArray(n),e={i:t?1:0,A:r?r.A:_$1(),P:!1,I:!1,R:{},l:r,t:n,k:null,o:null,j:null,C:!1},i=e,o=en;t&&(i=[e],o=on);var u=Proxy.revocable(i,o),a=u.revoke,f=u.proxy;return e.k=f,e.j=a,f}(r,t):b$2("ES5").J(r,t);return (t?t.A:_$1()).p.push(e),e}function R(e){return r$1(e)||n$1(22,e),function n(r){if(!t$1(r))return r;var e,u=r[Q],c=o$1(r);if(u){if(!u.P&&(u.i<4||!b$2("ES5").K(u)))return u.t;u.I=!0,e=D(r,c),u.I=!1;}else e=D(r,c);return i$2(e,(function(r,t){u&&a$1(u.t,r)===t||f$1(e,r,n(t));})),3===c?new Set(e):e}(e)}function D(n,r){switch(r){case 2:return new Map(n);case 3:return Array.from(n)}return l$1(n)}function F(){function t(n,r){var t=s[n];return t?t.enumerable=r:s[n]=t={configurable:!0,enumerable:r,get:function(){var r=this[Q];return en.get(r,n)},set:function(r){var t=this[Q];en.set(t,n,r);}},t}function e(n){for(var r=n.length-1;r>=0;r--){var t=n[r][Q];if(!t.P)switch(t.i){case 5:a(t)&&k(t);break;case 4:o(t)&&k(t);}}}function o(n){for(var r=n.t,t=n.k,e=nn(t),i=e.length-1;i>=0;i--){var o=e[i];if(o!==Q){var a=r[o];if(void 0===a&&!u$2(r,o))return !0;var f=t[o],s=f&&f[Q];if(s?s.t!==a:!c$1(f,a))return !0}}var v=!!r[Q];return e.length!==nn(r).length+(v?0:1)}function a(n){var r=n.k;if(r.length!==n.t.length)return !0;var t=Object.getOwnPropertyDescriptor(r,r.length-1);if(t&&!t.get)return !0;for(var e=0;e<r.length;e++)if(!r.hasOwnProperty(e))return !0;return !1}var s={};m$1("ES5",{J:function(n,r){var e=Array.isArray(n),i=function(n,r){if(n){for(var e=Array(r.length),i=0;i<r.length;i++)Object.defineProperty(e,""+i,t(i,!0));return e}var o=rn(r);delete o[Q];for(var u=nn(o),a=0;a<u.length;a++){var f=u[a];o[f]=t(f,n||!!o[f].enumerable);}return Object.create(Object.getPrototypeOf(r),o)}(e,n),o={i:e?5:4,A:r?r.A:_$1(),P:!1,I:!1,R:{},l:r,t:n,k:i,o:null,O:!1,C:!1};return Object.defineProperty(i,Q,{value:o,writable:!0}),i},S:function(n,t,o){o?r$1(t)&&t[Q].A===n&&e(n.p):(n.u&&function n(r){if(r&&"object"==typeof r){var t=r[Q];if(t){var e=t.t,o=t.k,f=t.R,c=t.i;if(4===c)i$2(o,(function(r){r!==Q&&(void 0!==e[r]||u$2(e,r)?f[r]||n(o[r]):(f[r]=!0,k(t)));})),i$2(e,(function(n){void 0!==o[n]||u$2(o,n)||(f[n]=!1,k(t));}));else if(5===c){if(a(t)&&(k(t),f.length=!0),o.length<e.length)for(var s=o.length;s<e.length;s++)f[s]=!1;else for(var v=e.length;v<o.length;v++)f[v]=!0;for(var p=Math.min(o.length,e.length),l=0;l<p;l++)o.hasOwnProperty(l)||(f[l]=!0),void 0===f[l]&&n(o[l]);}}}}(n.p[0]),e(n.p));},K:function(n){return 4===n.i?o(n):a(n)}});}var G,U,W="undefined"!=typeof Symbol&&"symbol"==typeof Symbol("x"),X="undefined"!=typeof Map,q="undefined"!=typeof Set,B="undefined"!=typeof Proxy&&void 0!==Proxy.revocable&&"undefined"!=typeof Reflect,H=W?Symbol.for("immer-nothing"):((G={})["immer-nothing"]=!0,G),L=W?Symbol.for("immer-draftable"):"__$immer_draftable",Q=W?Symbol.for("immer-state"):"__$immer_state",Z=""+Object.prototype.constructor,nn="undefined"!=typeof Reflect&&Reflect.ownKeys?Reflect.ownKeys:void 0!==Object.getOwnPropertySymbols?function(n){return Object.getOwnPropertyNames(n).concat(Object.getOwnPropertySymbols(n))}:Object.getOwnPropertyNames,rn=Object.getOwnPropertyDescriptors||function(n){var r={};return nn(n).forEach((function(t){r[t]=Object.getOwnPropertyDescriptor(n,t);})),r},tn={},en={get:function(n,r){if(r===Q)return n;var e=p$1(n);if(!u$2(e,r))return function(n,r,t){var e,i=I(r,t);return i?"value"in i?i.value:null===(e=i.get)||void 0===e?void 0:e.call(n.k):void 0}(n,e,r);var i=e[r];return n.I||!t$1(i)?i:i===z(n.t,r)?(E(n),n.o[r]=N(n.A.h,i,n)):i},has:function(n,r){return r in p$1(n)},ownKeys:function(n){return Reflect.ownKeys(p$1(n))},set:function(n,r,t){var e=I(p$1(n),r);if(null==e?void 0:e.set)return e.set.call(n.k,t),!0;if(!n.P){var i=z(p$1(n),r),o=null==i?void 0:i[Q];if(o&&o.t===t)return n.o[r]=t,n.R[r]=!1,!0;if(c$1(t,i)&&(void 0!==t||u$2(n.t,r)))return !0;E(n),k(n);}return n.o[r]===t&&(void 0!==t||r in n.o)||Number.isNaN(t)&&Number.isNaN(n.o[r])||(n.o[r]=t,n.R[r]=!0),!0},deleteProperty:function(n,r){return void 0!==z(n.t,r)||r in n.t?(n.R[r]=!1,E(n),k(n)):delete n.R[r],n.o&&delete n.o[r],!0},getOwnPropertyDescriptor:function(n,r){var t=p$1(n),e=Reflect.getOwnPropertyDescriptor(t,r);return e?{writable:!0,configurable:1!==n.i||"length"!==r,enumerable:e.enumerable,value:t[r]}:e},defineProperty:function(){n$1(11);},getPrototypeOf:function(n){return Object.getPrototypeOf(n.t)},setPrototypeOf:function(){n$1(12);}},on={};i$2(en,(function(n,r){on[n]=function(){return arguments[0]=arguments[0][0],r.apply(this,arguments)};})),on.deleteProperty=function(r,t){return on.set.call(this,r,t,void 0)},on.set=function(r,t,e){return en.set.call(this,r[0],t,e,r[0])};var un=function(){function e(r){var e=this;this.g=B,this.D=!0,this.produce=function(r,i,o){if("function"==typeof r&&"function"!=typeof i){var u=i;i=r;var a=e;return function(n){var r=this;void 0===n&&(n=u);for(var t=arguments.length,e=Array(t>1?t-1:0),o=1;o<t;o++)e[o-1]=arguments[o];return a.produce(n,(function(n){var t;return (t=i).call.apply(t,[r,n].concat(e))}))}}var f;if("function"!=typeof i&&n$1(6),void 0!==o&&"function"!=typeof o&&n$1(7),t$1(r)){var c=w(e),s=N(e,r,void 0),v=!0;try{f=i(s),v=!1;}finally{v?O(c):g$2(c);}return "undefined"!=typeof Promise&&f instanceof Promise?f.then((function(n){return j$1(c,o),P(n,c)}),(function(n){throw O(c),n})):(j$1(c,o),P(f,c))}if(!r||"object"!=typeof r){if(void 0===(f=i(r))&&(f=r),f===H&&(f=void 0),e.D&&d$2(f,!0),o){var p=[],l=[];b$2("Patches").M(r,f,p,l),o(p,l);}return f}n$1(21,r);},this.produceWithPatches=function(n,r){if("function"==typeof n)return function(r){for(var t=arguments.length,i=Array(t>1?t-1:0),o=1;o<t;o++)i[o-1]=arguments[o];return e.produceWithPatches(r,(function(r){return n.apply(void 0,[r].concat(i))}))};var t,i,o=e.produce(n,r,(function(n,r){t=n,i=r;}));return "undefined"!=typeof Promise&&o instanceof Promise?o.then((function(n){return [n,t,i]})):[o,t,i]},"boolean"==typeof(null==r?void 0:r.useProxies)&&this.setUseProxies(r.useProxies),"boolean"==typeof(null==r?void 0:r.autoFreeze)&&this.setAutoFreeze(r.autoFreeze);}var i=e.prototype;return i.createDraft=function(e){t$1(e)||n$1(8),r$1(e)&&(e=R(e));var i=w(this),o=N(this,e,void 0);return o[Q].C=!0,g$2(i),o},i.finishDraft=function(r,t){var e=r&&r[Q];var i=e.A;return j$1(i,t),P(void 0,i)},i.setAutoFreeze=function(n){this.D=n;},i.setUseProxies=function(r){r&&!B&&n$1(20),this.g=r;},i.applyPatches=function(n,t){var e;for(e=t.length-1;e>=0;e--){var i=t[e];if(0===i.path.length&&"replace"===i.op){n=i.value;break}}e>-1&&(t=t.slice(e+1));var o=b$2("Patches").$;return r$1(n)?o(n,t):this.produce(n,(function(n){return o(n,t)}))},e}(),an=new un,fn=an.produce;an.produceWithPatches.bind(an);an.setAutoFreeze.bind(an);an.setUseProxies.bind(an);an.applyPatches.bind(an);an.createDraft.bind(an);an.finishDraft.bind(an);var produce = fn;
+	function n(n){for(var r=arguments.length,t=Array(r>1?r-1:0),e=1;e<r;e++)t[e-1]=arguments[e];throw Error("[Immer] minified error nr: "+n+(t.length?" "+t.map((function(n){return "'"+n+"'"})).join(","):"")+". Find the full error at: https://bit.ly/3cXEKWf")}function r(n){return !!n&&!!n[Q]}function t(n){var r;return !!n&&(function(n){if(!n||"object"!=typeof n)return !1;var r=Object.getPrototypeOf(n);if(null===r)return !0;var t=Object.hasOwnProperty.call(r,"constructor")&&r.constructor;return t===Object||"function"==typeof t&&Function.toString.call(t)===Z}(n)||Array.isArray(n)||!!n[L]||!!(null===(r=n.constructor)||void 0===r?void 0:r[L])||s(n)||v(n))}function i(n,r,t){void 0===t&&(t=!1),0===o(n)?(t?Object.keys:nn)(n).forEach((function(e){t&&"symbol"==typeof e||r(e,n[e],n);})):n.forEach((function(t,e){return r(e,t,n)}));}function o(n){var r=n[Q];return r?r.i>3?r.i-4:r.i:Array.isArray(n)?1:s(n)?2:v(n)?3:0}function u(n,r){return 2===o(n)?n.has(r):Object.prototype.hasOwnProperty.call(n,r)}function a(n,r){return 2===o(n)?n.get(r):n[r]}function f(n,r,t){var e=o(n);2===e?n.set(r,t):3===e?n.add(t):n[r]=t;}function c(n,r){return n===r?0!==n||1/n==1/r:n!=n&&r!=r}function s(n){return X&&n instanceof Map}function v(n){return q&&n instanceof Set}function p(n){return n.o||n.t}function l(n){if(Array.isArray(n))return Array.prototype.slice.call(n);var r=rn(n);delete r[Q];for(var t=nn(r),e=0;e<t.length;e++){var i=t[e],o=r[i];!1===o.writable&&(o.writable=!0,o.configurable=!0),(o.get||o.set)&&(r[i]={configurable:!0,writable:!0,enumerable:o.enumerable,value:n[i]});}return Object.create(Object.getPrototypeOf(n),r)}function d(n,e){return void 0===e&&(e=!1),y(n)||r(n)||!t(n)||(o(n)>1&&(n.set=n.add=n.clear=n.delete=h),Object.freeze(n),e&&i(n,(function(n,r){return d(r,!0)}),!0)),n}function h(){n(2);}function y(n){return null==n||"object"!=typeof n||Object.isFrozen(n)}function b(r){var t=tn[r];return t||n(18,r),t}function m(n,r){tn[n]||(tn[n]=r);}function _(){return U}function j(n,r){r&&(b("Patches"),n.u=[],n.s=[],n.v=r);}function O(n){g(n),n.p.forEach(S),n.p=null;}function g(n){n===U&&(U=n.l);}function w(n){return U={p:[],l:U,h:n,m:!0,_:0}}function S(n){var r=n[Q];0===r.i||1===r.i?r.j():r.O=!0;}function P(r,e){e._=e.p.length;var i=e.p[0],o=void 0!==r&&r!==i;return e.h.g||b("ES5").S(e,r,o),o?(i[Q].P&&(O(e),n(4)),t(r)&&(r=M(e,r),e.l||x(e,r)),e.u&&b("Patches").M(i[Q].t,r,e.u,e.s)):r=M(e,i,[]),O(e),e.u&&e.v(e.u,e.s),r!==H?r:void 0}function M(n,r,t){if(y(r))return r;var e=r[Q];if(!e)return i(r,(function(i,o){return A(n,e,r,i,o,t)}),!0),r;if(e.A!==n)return r;if(!e.P)return x(n,e.t,!0),e.t;if(!e.I){e.I=!0,e.A._--;var o=4===e.i||5===e.i?e.o=l(e.k):e.o,u=o,a=!1;3===e.i&&(u=new Set(o),o.clear(),a=!0),i(u,(function(r,i){return A(n,e,o,r,i,t,a)})),x(n,o,!1),t&&n.u&&b("Patches").N(e,t,n.u,n.s);}return e.o}function A(e,i,o,a,c,s,v){if(r(c)){var p=M(e,c,s&&i&&3!==i.i&&!u(i.R,a)?s.concat(a):void 0);if(f(o,a,p),!r(p))return;e.m=!1;}else v&&o.add(c);if(t(c)&&!y(c)){if(!e.h.D&&e._<1)return;M(e,c),i&&i.A.l||x(e,c);}}function x(n,r,t){void 0===t&&(t=!1),!n.l&&n.h.D&&n.m&&d(r,t);}function z(n,r){var t=n[Q];return (t?p(t):n)[r]}function I(n,r){if(r in n)for(var t=Object.getPrototypeOf(n);t;){var e=Object.getOwnPropertyDescriptor(t,r);if(e)return e;t=Object.getPrototypeOf(t);}}function k(n){n.P||(n.P=!0,n.l&&k(n.l));}function E(n){n.o||(n.o=l(n.t));}function N(n,r,t){var e=s(r)?b("MapSet").F(r,t):v(r)?b("MapSet").T(r,t):n.g?function(n,r){var t=Array.isArray(n),e={i:t?1:0,A:r?r.A:_(),P:!1,I:!1,R:{},l:r,t:n,k:null,o:null,j:null,C:!1},i=e,o=en;t&&(i=[e],o=on);var u=Proxy.revocable(i,o),a=u.revoke,f=u.proxy;return e.k=f,e.j=a,f}(r,t):b("ES5").J(r,t);return (t?t.A:_()).p.push(e),e}function R(e){return r(e)||n(22,e),function n(r){if(!t(r))return r;var e,u=r[Q],c=o(r);if(u){if(!u.P&&(u.i<4||!b("ES5").K(u)))return u.t;u.I=!0,e=D(r,c),u.I=!1;}else e=D(r,c);return i(e,(function(r,t){u&&a(u.t,r)===t||f(e,r,n(t));})),3===c?new Set(e):e}(e)}function D(n,r){switch(r){case 2:return new Map(n);case 3:return Array.from(n)}return l(n)}function F(){function t(n,r){var t=s[n];return t?t.enumerable=r:s[n]=t={configurable:!0,enumerable:r,get:function(){var r=this[Q];return en.get(r,n)},set:function(r){var t=this[Q];en.set(t,n,r);}},t}function e(n){for(var r=n.length-1;r>=0;r--){var t=n[r][Q];if(!t.P)switch(t.i){case 5:a(t)&&k(t);break;case 4:o(t)&&k(t);}}}function o(n){for(var r=n.t,t=n.k,e=nn(t),i=e.length-1;i>=0;i--){var o=e[i];if(o!==Q){var a=r[o];if(void 0===a&&!u(r,o))return !0;var f=t[o],s=f&&f[Q];if(s?s.t!==a:!c(f,a))return !0}}var v=!!r[Q];return e.length!==nn(r).length+(v?0:1)}function a(n){var r=n.k;if(r.length!==n.t.length)return !0;var t=Object.getOwnPropertyDescriptor(r,r.length-1);if(t&&!t.get)return !0;for(var e=0;e<r.length;e++)if(!r.hasOwnProperty(e))return !0;return !1}var s={};m("ES5",{J:function(n,r){var e=Array.isArray(n),i=function(n,r){if(n){for(var e=Array(r.length),i=0;i<r.length;i++)Object.defineProperty(e,""+i,t(i,!0));return e}var o=rn(r);delete o[Q];for(var u=nn(o),a=0;a<u.length;a++){var f=u[a];o[f]=t(f,n||!!o[f].enumerable);}return Object.create(Object.getPrototypeOf(r),o)}(e,n),o={i:e?5:4,A:r?r.A:_(),P:!1,I:!1,R:{},l:r,t:n,k:i,o:null,O:!1,C:!1};return Object.defineProperty(i,Q,{value:o,writable:!0}),i},S:function(n,t,o){o?r(t)&&t[Q].A===n&&e(n.p):(n.u&&function n(r){if(r&&"object"==typeof r){var t=r[Q];if(t){var e=t.t,o=t.k,f=t.R,c=t.i;if(4===c)i(o,(function(r){r!==Q&&(void 0!==e[r]||u(e,r)?f[r]||n(o[r]):(f[r]=!0,k(t)));})),i(e,(function(n){void 0!==o[n]||u(o,n)||(f[n]=!1,k(t));}));else if(5===c){if(a(t)&&(k(t),f.length=!0),o.length<e.length)for(var s=o.length;s<e.length;s++)f[s]=!1;else for(var v=e.length;v<o.length;v++)f[v]=!0;for(var p=Math.min(o.length,e.length),l=0;l<p;l++)o.hasOwnProperty(l)||(f[l]=!0),void 0===f[l]&&n(o[l]);}}}}(n.p[0]),e(n.p));},K:function(n){return 4===n.i?o(n):a(n)}});}var G,U,W="undefined"!=typeof Symbol&&"symbol"==typeof Symbol("x"),X="undefined"!=typeof Map,q="undefined"!=typeof Set,B="undefined"!=typeof Proxy&&void 0!==Proxy.revocable&&"undefined"!=typeof Reflect,H=W?Symbol.for("immer-nothing"):((G={})["immer-nothing"]=!0,G),L=W?Symbol.for("immer-draftable"):"__$immer_draftable",Q=W?Symbol.for("immer-state"):"__$immer_state",Z=""+Object.prototype.constructor,nn="undefined"!=typeof Reflect&&Reflect.ownKeys?Reflect.ownKeys:void 0!==Object.getOwnPropertySymbols?function(n){return Object.getOwnPropertyNames(n).concat(Object.getOwnPropertySymbols(n))}:Object.getOwnPropertyNames,rn=Object.getOwnPropertyDescriptors||function(n){var r={};return nn(n).forEach((function(t){r[t]=Object.getOwnPropertyDescriptor(n,t);})),r},tn={},en={get:function(n,r){if(r===Q)return n;var e=p(n);if(!u(e,r))return function(n,r,t){var e,i=I(r,t);return i?"value"in i?i.value:null===(e=i.get)||void 0===e?void 0:e.call(n.k):void 0}(n,e,r);var i=e[r];return n.I||!t(i)?i:i===z(n.t,r)?(E(n),n.o[r]=N(n.A.h,i,n)):i},has:function(n,r){return r in p(n)},ownKeys:function(n){return Reflect.ownKeys(p(n))},set:function(n,r,t){var e=I(p(n),r);if(null==e?void 0:e.set)return e.set.call(n.k,t),!0;if(!n.P){var i=z(p(n),r),o=null==i?void 0:i[Q];if(o&&o.t===t)return n.o[r]=t,n.R[r]=!1,!0;if(c(t,i)&&(void 0!==t||u(n.t,r)))return !0;E(n),k(n);}return n.o[r]===t&&(void 0!==t||r in n.o)||Number.isNaN(t)&&Number.isNaN(n.o[r])||(n.o[r]=t,n.R[r]=!0),!0},deleteProperty:function(n,r){return void 0!==z(n.t,r)||r in n.t?(n.R[r]=!1,E(n),k(n)):delete n.R[r],n.o&&delete n.o[r],!0},getOwnPropertyDescriptor:function(n,r){var t=p(n),e=Reflect.getOwnPropertyDescriptor(t,r);return e?{writable:!0,configurable:1!==n.i||"length"!==r,enumerable:e.enumerable,value:t[r]}:e},defineProperty:function(){n(11);},getPrototypeOf:function(n){return Object.getPrototypeOf(n.t)},setPrototypeOf:function(){n(12);}},on={};i(en,(function(n,r){on[n]=function(){return arguments[0]=arguments[0][0],r.apply(this,arguments)};})),on.deleteProperty=function(r,t){return on.set.call(this,r,t,void 0)},on.set=function(r,t,e){return en.set.call(this,r[0],t,e,r[0])};var un=function(){function e(r){var e=this;this.g=B,this.D=!0,this.produce=function(r,i,o){if("function"==typeof r&&"function"!=typeof i){var u=i;i=r;var a=e;return function(n){var r=this;void 0===n&&(n=u);for(var t=arguments.length,e=Array(t>1?t-1:0),o=1;o<t;o++)e[o-1]=arguments[o];return a.produce(n,(function(n){var t;return (t=i).call.apply(t,[r,n].concat(e))}))}}var f;if("function"!=typeof i&&n(6),void 0!==o&&"function"!=typeof o&&n(7),t(r)){var c=w(e),s=N(e,r,void 0),v=!0;try{f=i(s),v=!1;}finally{v?O(c):g(c);}return "undefined"!=typeof Promise&&f instanceof Promise?f.then((function(n){return j(c,o),P(n,c)}),(function(n){throw O(c),n})):(j(c,o),P(f,c))}if(!r||"object"!=typeof r){if(void 0===(f=i(r))&&(f=r),f===H&&(f=void 0),e.D&&d(f,!0),o){var p=[],l=[];b("Patches").M(r,f,p,l),o(p,l);}return f}n(21,r);},this.produceWithPatches=function(n,r){if("function"==typeof n)return function(r){for(var t=arguments.length,i=Array(t>1?t-1:0),o=1;o<t;o++)i[o-1]=arguments[o];return e.produceWithPatches(r,(function(r){return n.apply(void 0,[r].concat(i))}))};var t,i,o=e.produce(n,r,(function(n,r){t=n,i=r;}));return "undefined"!=typeof Promise&&o instanceof Promise?o.then((function(n){return [n,t,i]})):[o,t,i]},"boolean"==typeof(null==r?void 0:r.useProxies)&&this.setUseProxies(r.useProxies),"boolean"==typeof(null==r?void 0:r.autoFreeze)&&this.setAutoFreeze(r.autoFreeze);}var i=e.prototype;return i.createDraft=function(e){t(e)||n(8),r(e)&&(e=R(e));var i=w(this),o=N(this,e,void 0);return o[Q].C=!0,g(i),o},i.finishDraft=function(r,t){var e=r&&r[Q];var i=e.A;return j(i,t),P(void 0,i)},i.setAutoFreeze=function(n){this.D=n;},i.setUseProxies=function(r){r&&!B&&n(20),this.g=r;},i.applyPatches=function(n,t){var e;for(e=t.length-1;e>=0;e--){var i=t[e];if(0===i.path.length&&"replace"===i.op){n=i.value;break}}e>-1&&(t=t.slice(e+1));var o=b("Patches").$;return r(n)?o(n,t):this.produce(n,(function(n){return o(n,t)}))},e}(),an=new un,fn=an.produce;an.produceWithPatches.bind(an);an.setAutoFreeze.bind(an);an.setUseProxies.bind(an);an.applyPatches.bind(an);an.createDraft.bind(an);an.finishDraft.bind(an);var produce = fn;
 
 	function _defineProperty(obj, key, value) {
 	  if (key in obj) {
@@ -1098,7 +1098,7 @@ define(['exports'], (function (exports) { 'use strict';
 	    return MiddlewareArray;
 	}(Array));
 	function freezeDraftable(val) {
-	    return t$1(val) ? produce(val, function () {
+	    return t(val) ? produce(val, function () {
 	    }) : val;
 	}
 	// src/getDefaultMiddleware.ts
@@ -1241,7 +1241,7 @@ define(['exports'], (function (exports) { 'use strict';
 	        }
 	        return caseReducers.reduce(function (previousState, caseReducer) {
 	            if (caseReducer) {
-	                if (r$1(previousState)) {
+	                if (r(previousState)) {
 	                    var draft = previousState;
 	                    var result = caseReducer(draft, action);
 	                    if (result === void 0) {
@@ -1249,7 +1249,7 @@ define(['exports'], (function (exports) { 'use strict';
 	                    }
 	                    return result;
 	                }
-	                else if (!t$1(previousState)) {
+	                else if (!t(previousState)) {
 	                    var result = caseReducer(previousState, action);
 	                    if (result === void 0) {
 	                        if (previousState === null) {
@@ -1969,310 +1969,97 @@ define(['exports'], (function (exports) { 'use strict';
 
 	var createCachedSelector = /*@__PURE__*/getDefaultExportFromCjs(distExports);
 
-	var jsxRuntimeExports = {};
-	var jsxRuntime = {
-	  get exports(){ return jsxRuntimeExports; },
-	  set exports(v){ jsxRuntimeExports = v; },
-	};
+	/** Holds the current value. A new object each time the value changes. */
 
-	var reactJsxRuntime_production_min = {};
-
-	/**
-	 * @license React
-	 * react-jsx-runtime.production.min.js
-	 *
-	 * Copyright (c) Facebook, Inc. and its affiliates.
-	 *
-	 * This source code is licensed under the MIT license found in the
-	 * LICENSE file in the root directory of this source tree.
-	 */
-
-	var hasRequiredReactJsxRuntime_production_min;
-
-	function requireReactJsxRuntime_production_min () {
-		if (hasRequiredReactJsxRuntime_production_min) return reactJsxRuntime_production_min;
-		hasRequiredReactJsxRuntime_production_min = 1;
-	var f=exports.reactExports,k=Symbol.for("react.element"),l=Symbol.for("react.fragment"),m=Object.prototype.hasOwnProperty,n=f.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED.ReactCurrentOwner,p={key:!0,ref:!0,__self:!0,__source:!0};
-		function q(c,a,g){var b,d={},e=null,h=null;void 0!==g&&(e=""+g);void 0!==a.key&&(e=""+a.key);void 0!==a.ref&&(h=a.ref);for(b in a)m.call(a,b)&&!p.hasOwnProperty(b)&&(d[b]=a[b]);if(c&&c.defaultProps)for(b in a=c.defaultProps,a)void 0===d[b]&&(d[b]=a[b]);return {$$typeof:k,type:c,key:e,ref:h,props:d,_owner:n.current}}reactJsxRuntime_production_min.Fragment=l;reactJsxRuntime_production_min.jsx=q;reactJsxRuntime_production_min.jsxs=q;
-		return reactJsxRuntime_production_min;
-	}
-
-	(function (module) {
-
-		{
-		  module.exports = requireReactJsxRuntime_production_min();
-		}
-	} (jsxRuntime));
-
-	var u$1 = /*@__PURE__*/getDefaultExportFromCjs(jsxRuntimeExports);
-
-	var jsxDevRuntimeExports = {};
-	var jsxDevRuntime = {
-	  get exports(){ return jsxDevRuntimeExports; },
-	  set exports(v){ jsxDevRuntimeExports = v; },
-	};
-
-	var reactJsxDevRuntime_production_min = {};
-
-	/**
-	 * @license React
-	 * react-jsx-dev-runtime.production.min.js
-	 *
-	 * Copyright (c) Facebook, Inc. and its affiliates.
-	 *
-	 * This source code is licensed under the MIT license found in the
-	 * LICENSE file in the root directory of this source tree.
-	 */
-
-	var hasRequiredReactJsxDevRuntime_production_min;
-
-	function requireReactJsxDevRuntime_production_min () {
-		if (hasRequiredReactJsxDevRuntime_production_min) return reactJsxDevRuntime_production_min;
-		hasRequiredReactJsxDevRuntime_production_min = 1;
-	var a=Symbol.for("react.fragment");reactJsxDevRuntime_production_min.Fragment=a;reactJsxDevRuntime_production_min.jsxDEV=void 0;
-		return reactJsxDevRuntime_production_min;
-	}
-
-	(function (module) {
-
-		{
-		  module.exports = requireReactJsxDevRuntime_production_min();
-		}
-	} (jsxDevRuntime));
-
-	var i$1 = /*@__PURE__*/getDefaultExportFromCjs(jsxDevRuntimeExports);
-
-	var shimExports = {};
-	var shim = {
-	  get exports(){ return shimExports; },
-	  set exports(v){ shimExports = v; },
-	};
-
-	var useSyncExternalStoreShim_production_min = {};
-
-	/**
-	 * @license React
-	 * use-sync-external-store-shim.production.min.js
-	 *
-	 * Copyright (c) Facebook, Inc. and its affiliates.
-	 *
-	 * This source code is licensed under the MIT license found in the
-	 * LICENSE file in the root directory of this source tree.
-	 */
-
-	var hasRequiredUseSyncExternalStoreShim_production_min;
-
-	function requireUseSyncExternalStoreShim_production_min () {
-		if (hasRequiredUseSyncExternalStoreShim_production_min) return useSyncExternalStoreShim_production_min;
-		hasRequiredUseSyncExternalStoreShim_production_min = 1;
-	var e=exports.reactExports;function h(a,b){return a===b&&(0!==a||1/a===1/b)||a!==a&&b!==b}var k="function"===typeof Object.is?Object.is:h,l=e.useState,m=e.useEffect,n=e.useLayoutEffect,p=e.useDebugValue;function q(a,b){var d=b(),f=l({inst:{value:d,getSnapshot:b}}),c=f[0].inst,g=f[1];n(function(){c.value=d;c.getSnapshot=b;r(c)&&g({inst:c});},[a,d,b]);m(function(){r(c)&&g({inst:c});return a(function(){r(c)&&g({inst:c});})},[a]);p(d);return d}
-		function r(a){var b=a.getSnapshot;a=a.value;try{var d=b();return !k(a,d)}catch(f){return !0}}function t(a,b){return b()}var u="undefined"===typeof window||"undefined"===typeof window.document||"undefined"===typeof window.document.createElement?t:q;useSyncExternalStoreShim_production_min.useSyncExternalStore=void 0!==e.useSyncExternalStore?e.useSyncExternalStore:u;
-		return useSyncExternalStoreShim_production_min;
-	}
-
-	(function (module) {
-
-		{
-		  module.exports = requireUseSyncExternalStoreShim_production_min();
-		}
-	} (shim));
-
-	function i(){throw new Error("Cycle detected")}function t(){if(!(s$1>1)){var i,t=!1;while(void 0!==r){var h=r;r=void 0;n++;while(void 0!==h){var o=h.o;h.o=void 0;h.f&=-3;if(!(8&h.f)&&d$1(h))try{h.c();}catch(h){if(!t){i=h;t=!0;}}h=o;}}n=0;s$1--;if(t)throw i}else s$1--;}var o=void 0,r=void 0,s$1=0,n=0,f=0;function v$1(i){if(void 0!==o){var t=i.n;if(void 0===t||t.t!==o){t={i:0,S:i,p:o.s,n:void 0,t:o,e:void 0,x:void 0,r:t};if(void 0!==o.s)o.s.n=t;o.s=t;i.n=t;if(32&o.f)i.S(t);return t}else if(-1===t.i){t.i=0;if(void 0!==t.n){t.n.p=t.p;if(void 0!==t.p)t.p.n=t.n;t.p=o.s;t.n=void 0;o.s.n=t;o.s=t;}return t}}}function e(i){this.v=i;this.i=0;this.n=void 0;this.t=void 0;}e.prototype.h=function(){return !0};e.prototype.S=function(i){if(this.t!==i&&void 0===i.e){i.x=this.t;if(void 0!==this.t)this.t.e=i;this.t=i;}};e.prototype.U=function(i){if(void 0!==this.t){var t=i.e,h=i.x;if(void 0!==t){t.x=h;i.e=void 0;}if(void 0!==h){h.e=t;i.x=void 0;}if(i===this.t)this.t=h;}};e.prototype.subscribe=function(i){var t=this;return p(function(){var h=t.value,o=32&this.f;this.f&=-33;try{i(h);}finally{this.f|=o;}})};e.prototype.valueOf=function(){return this.value};e.prototype.toString=function(){return this.value+""};e.prototype.peek=function(){return this.v};Object.defineProperty(e.prototype,"value",{get:function(){var i=v$1(this);if(void 0!==i)i.i=this.i;return this.v},set:function(h){if(h!==this.v){if(n>100)i();this.v=h;this.i++;f++;s$1++;try{for(var o=this.t;void 0!==o;o=o.x)o.t.N();}finally{t();}}}});function u(i){return new e(i)}function d$1(i){for(var t=i.s;void 0!==t;t=t.n)if(t.S.i!==t.i||!t.S.h()||t.S.i!==t.i)return !0;return !1}function c(i){for(var t=i.s;void 0!==t;t=t.n){var h=t.S.n;if(void 0!==h)t.r=h;t.S.n=t;t.i=-1;if(void 0===t.n){i.s=t;break}}}function a(i){var t=i.s,h=void 0;while(void 0!==t){var o=t.p;if(-1===t.i){t.S.U(t);if(void 0!==o)o.n=t.n;if(void 0!==t.n)t.n.p=o;}else h=t;t.S.n=t.r;if(void 0!==t.r)t.r=void 0;t=o;}i.s=h;}function l(i){e.call(this,void 0);this.x=i;this.s=void 0;this.g=f-1;this.f=4;}(l.prototype=new e).h=function(){this.f&=-3;if(1&this.f)return !1;if(32==(36&this.f))return !0;this.f&=-5;if(this.g===f)return !0;this.g=f;this.f|=1;if(this.i>0&&!d$1(this)){this.f&=-2;return !0}var i=o;try{c(this);o=this;var t=this.x();if(16&this.f||this.v!==t||0===this.i){this.v=t;this.f&=-17;this.i++;}}catch(i){this.v=i;this.f|=16;this.i++;}o=i;a(this);this.f&=-2;return !0};l.prototype.S=function(i){if(void 0===this.t){this.f|=36;for(var t=this.s;void 0!==t;t=t.n)t.S.S(t);}e.prototype.S.call(this,i);};l.prototype.U=function(i){if(void 0!==this.t){e.prototype.U.call(this,i);if(void 0===this.t){this.f&=-33;for(var t=this.s;void 0!==t;t=t.n)t.S.U(t);}}};l.prototype.N=function(){if(!(2&this.f)){this.f|=6;for(var i=this.t;void 0!==i;i=i.x)i.t.N();}};l.prototype.peek=function(){if(!this.h())i();if(16&this.f)throw this.v;return this.v};Object.defineProperty(l.prototype,"value",{get:function(){if(1&this.f)i();var t=v$1(this);this.h();if(void 0!==t)t.i=this.i;if(16&this.f)throw this.v;return this.v}});function y$1(i){var h=i.u;i.u=void 0;if("function"==typeof h){s$1++;var r=o;o=void 0;try{h();}catch(t){i.f&=-2;i.f|=8;_(i);throw t}finally{o=r;t();}}}function _(i){for(var t=i.s;void 0!==t;t=t.n)t.S.U(t);i.x=void 0;i.s=void 0;y$1(i);}function g$1(i){if(o!==this)throw new Error("Out-of-order effect");a(this);o=i;this.f&=-2;if(8&this.f)_(this);t();}function b$1(i){this.x=i;this.u=void 0;this.s=void 0;this.o=void 0;this.f=32;}b$1.prototype.c=function(){var i=this.S();try{if(!(8&this.f)&&void 0!==this.x)this.u=this.x();}finally{i();}};b$1.prototype.S=function(){if(1&this.f)i();this.f|=1;this.f&=-9;y$1(this);c(this);s$1++;var t=o;o=this;return g$1.bind(this,t)};b$1.prototype.N=function(){if(!(2&this.f)){this.f|=2;this.o=r;r=this;}};b$1.prototype.d=function(){this.f|=8;if(!(1&this.f))_(this);};function p(i){var t=new b$1(i);try{t.c();}catch(i){t.d();throw i}return t.d.bind(t)}
-
-	var s=[],m=Symbol.for("react.element"),v=Symbol.for("react.memo"),y=new WeakMap,b="function"==typeof Proxy,g={apply:function(n,r,e){var o=exports.reactExports.useMemo(h,s);shimExports.useSyncExternalStore(o.subscribe,o.getSnapshot,o.getSnapshot);var u=o.updater.S();try{return n.apply(r,e)}catch(n){throw n}finally{u();}}};function d(n){return y.get(n)||function(n){if(b){var r=new Proxy(n,g);y.set(n,r);y.set(r,r);return r}var t=function(){return g.apply(n,void 0,arguments)};y.set(n,t);y.set(t,t);return t}(n)}function h(){var n,r,t=0,e=p(function(){n=this;});n.c=function(){t=t+1|0;if(r)r();};return {updater:n,subscribe:function(n){r=n;return function(){t=t+1|0;r=void 0;e();}},getSnapshot:function(){return t}}}function x(n){if("function"!=typeof n)return n;else return function(t,e$1){var o=[].slice.call(arguments,2);if("function"==typeof t&&!(t instanceof exports.reactExports.Component))return n.call.apply(n,[n,d(t),e$1].concat(o));if(t&&"object"==typeof t&&t.$$typeof===v){t.type=d(t.type);return n.call.apply(n,[n,t,e$1].concat(o))}if("string"==typeof t&&e$1)for(var u in e$1){var i=e$1[u];if("children"!==u&&i instanceof e)e$1[u]=i.value;}return n.call.apply(n,[n,t,e$1].concat(o))}}var j=u$1,S=i$1;React.createElement=x(React.createElement);S.jsx&&(S.jsx=x(S.jsx));j.jsx&&(j.jsx=x(j.jsx));S.jsxs&&(S.jsxs=x(S.jsxs));j.jsxs&&(j.jsxs=x(j.jsxs));S.jsxDEV&&(S.jsxDEV=x(S.jsxDEV));j.jsxDEV&&(j.jsxDEV=x(j.jsxDEV));Object.defineProperties(e.prototype,{$$typeof:{configurable:!0,value:m},type:{configurable:!0,value:d(function(n){return n.data.value})},props:{configurable:!0,get:function(){return {data:this}}},ref:{configurable:!0,value:null}});function useSignal(n){return exports.reactExports.useMemo(function(){return u(n)},s)}function useSignalEffect(n){var r=exports.reactExports.useRef(n);r.current=n;exports.reactExports.useEffect(function(){return p(function(){return r.current()})},s);}
-
-	var has = Object.prototype.hasOwnProperty;
-
-	function find(iter, tar, key) {
-		for (key of iter.keys()) {
-			if (dequal(key, tar)) return key;
-		}
-	}
-
-	function dequal(foo, bar) {
-		var ctor, len, tmp;
-		if (foo === bar) return true;
-
-		if (foo && bar && (ctor=foo.constructor) === bar.constructor) {
-			if (ctor === Date) return foo.getTime() === bar.getTime();
-			if (ctor === RegExp) return foo.toString() === bar.toString();
-
-			if (ctor === Array) {
-				if ((len=foo.length) === bar.length) {
-					while (len-- && dequal(foo[len], bar[len]));
-				}
-				return len === -1;
-			}
-
-			if (ctor === Set) {
-				if (foo.size !== bar.size) {
-					return false;
-				}
-				for (len of foo) {
-					tmp = len;
-					if (tmp && typeof tmp === 'object') {
-						tmp = find(bar, tmp);
-						if (!tmp) return false;
-					}
-					if (!bar.has(tmp)) return false;
-				}
-				return true;
-			}
-
-			if (ctor === Map) {
-				if (foo.size !== bar.size) {
-					return false;
-				}
-				for (len of foo) {
-					tmp = len[0];
-					if (tmp && typeof tmp === 'object') {
-						tmp = find(bar, tmp);
-						if (!tmp) return false;
-					}
-					if (!dequal(len[1], bar.get(tmp))) {
-						return false;
-					}
-				}
-				return true;
-			}
-
-			if (ctor === ArrayBuffer) {
-				foo = new Uint8Array(foo);
-				bar = new Uint8Array(bar);
-			} else if (ctor === DataView) {
-				if ((len=foo.byteLength) === bar.byteLength) {
-					while (len-- && foo.getInt8(len) === bar.getInt8(len));
-				}
-				return len === -1;
-			}
-
-			if (ArrayBuffer.isView(foo)) {
-				if ((len=foo.byteLength) === bar.byteLength) {
-					while (len-- && foo[len] === bar[len]);
-				}
-				return len === -1;
-			}
-
-			if (!ctor || typeof foo === 'object') {
-				len = 0;
-				for (ctor in foo) {
-					if (has.call(foo, ctor) && ++len && !has.call(bar, ctor)) return false;
-					if (!(ctor in bar) || !dequal(foo[ctor], bar[ctor])) return false;
-				}
-				return Object.keys(bar).length === len;
-			}
-		}
-
-		return foo !== foo && bar !== bar;
-	}
-
-	/**
-	 * @param value the value to be memoized (usually a dependency list)
-	 * @returns a momoized version of the value as long as it remains deeply equal
-	 */
-
-
-	function useDeepCompareMemoize(value) {
-	  var ref = exports.reactExports.useRef(value);
-	  var signalRef = exports.reactExports.useRef(0);
-
-	  if (!dequal(value, ref.current)) {
-	    ref.current = value;
-	    signalRef.current += 1;
-	  } // eslint-disable-next-line react-hooks/exhaustive-deps
-
-
-	  return exports.reactExports.useMemo(function () {
-	    return ref.current;
-	  }, [signalRef.current]);
-	}
-
-	function useDeepCompareEffect(callback, dependencies) {
-
-
-	  return exports.reactExports.useEffect(callback, useDeepCompareMemoize(dependencies));
-	}
-
-	let worker;
-	const workerEvent = new e(null);
-	function initializeWorkerStoreListener(w) {
-	  worker = w;
-	  w.addEventListener("message", ({
-	    data
-	  }) => {
-	    workerEvent.value = data;
-	  });
-	}
-	function dispatch(action) {
-	  worker?.postMessage({
-	    type: "dispatch",
-	    action
-	  });
-	}
-	function useWorkerSelector(selector, options) {
-	  const defaultValue = options?.defaultValue;
-	  const params = options && "params" in options ? options.params : [];
-	  const currentUuid = useSignal("");
-	  const state = useSignal(defaultValue);
-	  useSignalEffect(() => {
-	    const data = workerEvent.value;
-	    if (data && data.uuid === currentUuid.peek()) {
-	      state.value = data.value;
-	    }
-	  });
-	  useDeepCompareEffect(() => {
-	    const uuid = crypto.randomUUID();
-	    currentUuid.value = uuid;
-	    worker?.postMessage({
-	      type: "subscribe",
-	      uuid,
-	      selector: {
-	        selector: selector.name,
-	        params
-	      }
-	    });
-	    return () => {
-	      worker?.postMessage({
-	        type: "unsubscribe",
-	        uuid
-	      });
-	    };
-	  }, [selector, params]);
-	  return state;
-	}
+	const WORKER_THUNK = "react-redux-omt/thunk";
 
 	const listeners = new Map();
-	function initializeWorkerStore(store, selectors) {
+	const lastSent = new Map();
+	function initializeWorkerStore(store, selectors, thunks = {}) {
 	  addEventListener("message", ({
 	    data
 	  }) => {
 	    switch (data.type) {
 	      case "dispatch":
-	        store.dispatch(data.action);
+	        dispatch(data.action);
 	        break;
-	      case "subscribe":
-	        listeners.set(data.uuid, data.selector);
-	        runSelector(data.selector, data.uuid);
-	        break;
-	      case "unsubscribe":
-	        listeners.delete(data.uuid);
+	      case "subscriptions":
+	        data.remove.forEach(id => {
+	          listeners.delete(id);
+	          lastSent.delete(id);
+	        });
+	        data.add.forEach(subscription => {
+	          listeners.set(subscription.id, subscription);
+	          lastSent.delete(subscription.id);
+	        });
+	        sendResults(data.add);
 	        break;
 	    }
 	  });
 	  store.subscribe(() => {
-	    listeners.forEach(runSelector);
+	    sendResults(listeners.values());
 	  });
-	  function runSelector(value, key) {
-	    const selector = selectors?.[value.selector]?.fn;
-	    const params = value.params;
-	    if (selector) {
-	      const returnValue = selector(store.getState(), ...params);
-	      postMessage({
-	        uuid: key,
-	        value: returnValue
-	      });
+
+	  // Thunks get this dispatch too, so one worker thunk can call another.
+	  function dispatch(action) {
+	    if (action?.type !== WORKER_THUNK) return store.dispatch(action);
+	    const {
+	      name,
+	      args
+	    } = action;
+	    const thunk = thunks[name];
+	    if (!thunk) {
+	      throw new Error(`No thunk named "${name}" was passed to initializeWorkerStore`);
 	    }
+	    return thunk.fn(...args)(dispatch, store.getState);
 	  }
+
+	  // One message per batch lets React commit every result in a single render.
+	  function sendResults(targets) {
+	    const results = [];
+	    const errors = [];
+	    for (const {
+	      id,
+	      selector: name,
+	      params
+	    } of targets) {
+	      const selector = selectors?.[name]?.fn;
+	      if (selector) {
+	        try {
+	          const value = selector(store.getState(), ...params);
+	          if (!lastSent.has(id) || !Object.is(lastSent.get(id), value)) {
+	            results.push({
+	              id,
+	              value
+	            });
+	          }
+	        } catch (error) {
+	          errors.push(error);
+	        }
+	      }
+	    }
+	    try {
+	      post(results);
+	    } catch {
+	      // One result that cannot be cloned must not hold back the others.
+	      for (const result of results) {
+	        try {
+	          post([result]);
+	        } catch (error) {
+	          errors.push(error);
+	        }
+	      }
+	    }
+	    if (errors.length) throw errors[0];
+	  }
+	}
+	function post(results) {
+	  if (results.length) postMessage(results);
+	  // Recorded after posting, so results that failed to post are sent again.
+	  results.forEach(({
+	    id,
+	    value
+	  }) => lastSent.set(id, value));
 	}
 	function createWorkerSelector(name, selector) {
 	  return {
@@ -2293,6 +2080,9 @@ define(['exports'], (function (exports) { 'use strict';
 	const three = createSelector(one, state => state, (_, param) => param, (res, state, param) => {
 	  return res + state.counterSliceReducer.counter * 2 + param;
 	});
+	const test = createSelector(three, (_, param) => param, (_, _param, extra) => extra, (res, param, extra) => {
+	  return res + param + extra;
+	});
 	const four = createCachedSelector(state => state, (_, val) => val, three, (_, val, res) => {
 	  return res * 3 - val;
 	})({
@@ -2309,7 +2099,8 @@ define(['exports'], (function (exports) { 'use strict';
 	  two: createWorkerSelector("two", two),
 	  three: createWorkerSelector("three", three),
 	  four: createWorkerSelector("four", four),
-	  five: createWorkerSelector("five", five)
+	  five: createWorkerSelector("five", five),
+	  test: createWorkerSelector("test", test)
 	};
 
 	exports.React = React;
@@ -2318,12 +2109,9 @@ define(['exports'], (function (exports) { 'use strict';
 	exports.counterSliceReducer = counterSliceReducer;
 	exports.counterStoreState = counterStoreState;
 	exports.decrement = decrement;
-	exports.dispatch = dispatch;
 	exports.increment = increment;
 	exports.initializeWorkerStore = initializeWorkerStore;
-	exports.initializeWorkerStoreListener = initializeWorkerStoreListener;
 	exports.selectors = selectors;
-	exports.useWorkerSelector = useWorkerSelector;
 
 }));
-//# sourceMappingURL=selectors-5348b7c3.js.map
+//# sourceMappingURL=selectors-a5197f72.js.map

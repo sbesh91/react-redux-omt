@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['./selectors-bcd53b37'], (function (selectors) { 'use strict';
+define(['./selectors-a5197f72'], (function (selectors) { 'use strict';
 
   const rootReducer = selectors.combineReducers({
     counterSliceReducer: selectors.counterSliceReducer
@@ -82,4 +82,4 @@ define(['./selectors-bcd53b37'], (function (selectors) { 'use strict';
   selectors.initializeWorkerStore(store, selectors.selectors);
 
 }));
-//# sourceMappingURL=store-116f3a41.js.map
+//# sourceMappingURL=store-d23cd92f.js.map
