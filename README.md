@@ -201,12 +201,46 @@ dispatch(thunks.loadPosts(2));
 
 The arguments are copied to the worker, so they must be plain data. `dispatch` returns nothing: keep loading and error state in the store and read it with a selector. An error the thunk does not catch shows up in the worker's console.
 
+## Text inputs
+
+Keep the text in component state while someone edits it, and dispatch each change to the store.
+
+```typescript
+function NameField({ id }: { id: number }) {
+  const saved = useWorkerSelector(selectors.name, { params: [id] }).value;
+  // Undefined until the worker first replies
+  if (saved === undefined) return null;
+  return <NameInput id={id} initial={saved} />;
+}
+
+function NameInput({ id, initial }: { id: number; initial: string }) {
+  const [text, setText] = useState(initial);
+  return (
+    <input
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        dispatch(nameChanged({ id, name: e.target.value }));
+      }}
+    />
+  );
+}
+
+// The key gives each record its own input
+<NameField key={id} id={id} />;
+```
+
+- An input whose `value` comes straight from `useWorkerSelector` loses characters, because React puts the old value back before the worker can answer.
+- Put `key={id}` on the component that calls `useWorkerSelector`, as above. That hook keeps its last value until the new one arrives, so a key further down starts the input with the previous record's text.
+- To reset a form, keep a counter in the store that the reset action increments, read it in `NameField`, and use it as the `key` of `NameInput`.
+- Change what someone types, such as making it uppercase, in `onChange` before calling `setText`.
+
 ## Limits
 
-- **Text inputs:** keep the text in component state and dispatch changes from there. An input whose `value` comes straight from `useWorkerSelector` loses characters during fast typing and moves the cursor to the end, because the new value arrives after React has already restored the old one.
+- **Text inputs:** the input has to own its text, see [Text inputs](#text-inputs).
 - **Thunks:** `dispatch` accepts plain actions and [worker thunks](#load-data-in-the-worker). Other functions cannot be sent to a worker.
 - **Browser APIs:** worker thunks have `fetch` and `indexedDB`, but no `window`, `document`, or `localStorage`.
-- **RTK Query hooks:** they need a store on the main thread.
+- **RTK Query:** its React hooks, such as `useGetPostsQuery`, need a store on the main thread.
 
 ## Benchmarks
 
