@@ -125,8 +125,9 @@ export function install({ dispatch, useValue, wrap }: Mode) {
 
   Object.assign(globalThis, {
     bench: {
-      cells: cells.map(({ scenario, question, unit, size, everyMs }) => ({
+      cells: cells.map(({ scenario, title, question, unit, size, everyMs }) => ({
         scenario,
+        title,
         question,
         unit,
         size,

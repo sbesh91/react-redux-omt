@@ -7,6 +7,7 @@ import { cpus, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { renderChart } from "./chart.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -230,10 +231,11 @@ function verdict({ main, worker }) {
   return "tie";
 }
 
+const environment = `${version}, ${cpus()[0].model}, ${new Date().toISOString().slice(0, 10)}. Median of ${runs} runs, ${dispatches} dispatches each`;
 const lines = [
   "# Benchmark results",
   "",
-  `${version}, ${cpus()[0].model}, ${new Date().toISOString().slice(0, 10)}. Median of ${runs} runs, ${dispatches} dispatches each; latency percentiles pool every run.`,
+  `${environment}; latency percentiles pool every run.`,
   "",
   "Every cell reads **main thread store → worker store**. Lower is better. Regenerate with `npm run bench`.",
 ];
@@ -256,4 +258,7 @@ for (const name of new Set(results.map((r) => r.scenario))) {
 const markdown = lines.join("\n") + "\n";
 console.log("\n" + markdown);
 // A filtered run is for exploring, so only a full one replaces the saved results.
-if (!positionals.length) writeFileSync(join(root, "bench/RESULTS.md"), markdown);
+if (!positionals.length) {
+  writeFileSync(join(root, "bench/RESULTS.md"), markdown);
+  writeFileSync(join(root, "bench/results.svg"), renderChart(results, `${environment}.`, num));
+}

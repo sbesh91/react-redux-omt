@@ -3,6 +3,7 @@ import { ingest, makeItems, selectors, touchOne, updateAll } from "./state";
 
 export interface Cell {
   scenario: string;
+  title: string;
   question: string;
   unit: string;
   size: number;
@@ -18,22 +19,31 @@ export interface Cell {
   everyMs?: number;
 }
 
-type Shape = Omit<Cell, "scenario" | "question" | "unit" | "size">;
+type Shape = Omit<Cell, "scenario" | "title" | "question" | "unit" | "size">;
 
 const scenario = (
   name: string,
+  title: string,
   question: string,
   unit: string,
   sizes: number[],
   shape: (size: number) => Shape
 ): Cell[] =>
-  sizes.map((size) => ({ scenario: name, question, unit, size, ...shape(size) }));
+  sizes.map((size) => ({
+    scenario: name,
+    title,
+    question,
+    unit,
+    size,
+    ...shape(size),
+  }));
 
 const none = () => [];
 
 export const cells: Cell[] = [
   ...scenario(
     "derive",
+    "Dashboard selector",
     "One item changes and a dashboard selector filters, groups, and sorts the whole store.",
     "items",
     [1_000, 10_000, 50_000, 200_000],
@@ -48,6 +58,7 @@ export const cells: Cell[] = [
   ),
   ...scenario(
     "reduce",
+    "Rewrite every item",
     "An Immer reducer rewrites every item and the UI reads a tiny summary.",
     "items",
     [1_000, 10_000, 50_000],
@@ -62,6 +73,7 @@ export const cells: Cell[] = [
   ),
   ...scenario(
     "stream",
+    "60 updates a second",
     "Updates arrive 60 times a second whether or not the last one finished, each re-running the dashboard selector.",
     "items",
     [1_000, 10_000, 50_000],
@@ -77,6 +89,7 @@ export const cells: Cell[] = [
   ),
   ...scenario(
     "ingest",
+    "Load a JSON response",
     "The main thread parses a JSON response and dispatches all of it into the store.",
     "items",
     [1_000, 10_000, 50_000],
@@ -97,6 +110,7 @@ export const cells: Cell[] = [
   ),
   ...scenario(
     "payload",
+    "Selector returning rows",
     "A cheap selector returns many rows, so the result itself has to be copied between threads.",
     "rows returned",
     [10, 1_000, 10_000],
@@ -111,6 +125,7 @@ export const cells: Cell[] = [
   ),
   ...scenario(
     "fanout-one",
+    "One row changes",
     "Many components each select their own row with a cheap selector and one row changes.",
     "subscribers",
     [10, 100, 500, 2_000],
@@ -125,6 +140,7 @@ export const cells: Cell[] = [
   ),
   ...scenario(
     "fanout-all",
+    "Every component changes",
     "Many components select a value that changes on every dispatch.",
     "subscribers",
     [10, 100, 500, 2_000],
