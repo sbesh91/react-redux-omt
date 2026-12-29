@@ -2,7 +2,7 @@
 
 `react-redux` is a great library for state management. At a certain point, you may want to store an awful lot of data in redux. This can lead to storing lots of memory on the main thread. With this in mind, I constructed a few functions that will help you move your redux store off the main thread and into a worker
 
-![Bar chart of main thread work per update for nine real-world screens, comparing react-redux with react-redux-omt](bench/results.svg)
+![Bar chart of main thread work per update for fifteen real-world screens, comparing react-redux with react-redux-omt](bench/results.svg)
 
 The worker helps when reducers and selectors do real work over a lot of data. It helps most when [loading data](#load-data-in-the-worker), because parsing the response moves off the main thread too. It makes no clear difference when the store is small or rendering is most of the cost. Small updates can arrive a fraction of a millisecond later, and a page that shows around a thousand new connected components at once costs about a tenth more main thread work and takes a few milliseconds longer to fill in. See [Limits](#limits) before adopting it and [Benchmarks](#benchmarks) for how this is measured.
 
@@ -254,16 +254,17 @@ It then repeats the largest size of each screen with the CPU slowed 4x, to show 
 
 ![Bar chart of main thread work per update on a CPU slowed 4x, comparing react-redux with react-redux-omt](bench/results-slow.svg)
 
-The gap grows in both directions. Loading 50,000 posts keeps the main thread busy for about 200 ms on the main thread store and 2 ms with the worker. Showing 1,000 new connected components costs about a quarter more main thread work with the worker, and takes about 44 ms instead of 21 ms to fill in.
+The gap grows in both directions. Loading 50,000 posts keeps the main thread busy for about 200 ms on the main thread store and 5 ms with the worker. Showing 1,000 new connected components costs about a fifth more main thread work with the worker, and takes about 47 ms instead of 24 ms to fill in.
 
-There are two groups of scenarios:
+There are three groups of scenarios. The chart shows the first two:
 
-- **Real-world screens** are small Redux Toolkit apps with several slices, normalized data, and memoized selectors: product search, a scrolling data grid, live prices, chat, a task board, a page switch, a paged list, loading data, and a form. They are driven through the page by typing, scrolling, and clicking. The chart shows these.
+- **Real-world screens** are small Redux Toolkit apps with several slices, normalized data, and memoized selectors: product search, a scrolling data grid, live prices, chat, a task board, a page switch, a paged list, loading data, and a form. They are driven through the page by typing, scrolling, and clicking.
+- **A workspace** is one issue tracker, similar to Linear, holding three years of work by 1,000 people: 300,000 issues and 600,000 comments, with their teams, projects, cycles, and labels. Each scenario is one thing people do in it: `workspace-load`, `workspace-sync`, `workspace-filter`, `workspace-team`, `workspace-issue`, and `workspace-status`. Its reducer copies tables by hand, because Immer needs tens of milliseconds to copy one with 300,000 entries, which would slow every change in both stores.
 - **Single costs** repeat one component to isolate one thing, such as a slow selector or many subscribers.
 
 The slowed runs pause and resume the whole page process, so the worker is slowed as much as the page. Chrome's own CPU throttling leaves workers at full speed, which would flatter this library. The run first times a loop on both threads and fails if either is more than 20% away from the requested slowdown. This imitates a slower CPU, not one with fewer cores, less cache, or less memory. `--slowdown=6` changes the rate and `--slowdown=1` skips these runs. They are always skipped on Windows, and they keep one core busy.
 
-Naming scenarios runs only those and leaves the saved results alone. Set `CHROME_PATH` if Chrome is not in its default location.
+A full run takes about 15 minutes; keep the computer awake. Naming scenarios runs only those and leaves the saved results alone. Set `CHROME_PATH` if Chrome is not in its default location.
 
 - **Main thread busy** is Chrome's own count of main thread task time per dispatch. This is what the library is meant to reduce.
 - **Blocked** is the part of long tasks beyond 50 ms, when the page cannot respond to input.

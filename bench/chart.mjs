@@ -13,17 +13,21 @@ const text = (x, y, content, attrs = "") =>
 export function renderChart(results, footer, format, where = "") {
   // Sizes ascend within a scenario, so the last row seen for each is the largest.
   const rows = [...new Map(results.map((r) => [r.scenario, r])).values()];
-  const largest = Math.max(FRAME, ...rows.flatMap((r) => [r.main.busy, r.worker.busy]));
+  const peaks = rows.map((r) => Math.max(r.main.busy, r.worker.busy)).sort((a, b) => b - a);
+  // One extreme screen would flatten the others, so its bar is cut off at the edge instead.
+  const cut = peaks.length > 1 && peaks[0] > 3 * peaks[1];
+  const largest = Math.max(FRAME, cut ? peaks[1] : peaks[0]);
   const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].find((s) => largest / s <= 6) ?? 5000;
   const max = Math.ceil(largest / step) * step;
   const x = (ms) => LEFT + (ms / max) * PLOT;
   const bottom = TOP + rows.length * ROW;
 
   const bar = (ms, y, series) => {
-    const w = Math.max(x(ms) - LEFT, 1);
+    const w = Math.max(x(Math.min(ms, max)) - LEFT, 1);
     const r = Math.min(4, w);
     return (
       `<path class="${series}" d="M${LEFT} ${y}h${w - r}a${r} ${r} 0 0 1 ${r} ${r}v${BAR - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${r - w}z"/>` +
+      (ms > max ? `<path class="break" d="M${LEFT + w - 26} ${y + BAR + 2}l8 ${-BAR - 4}"/>` : "") +
       text(LEFT + w + 6, y + 11, `${format(ms)} ms`, 'class="value"')
     );
   };
@@ -44,11 +48,12 @@ export function renderChart(results, footer, format, where = "") {
   .main { fill: var(--main); }
   .worker { fill: var(--worker); }
   .grid { stroke: var(--grid); }
+  .break { stroke: var(--surface); stroke-width: 4; }
   .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 </style>
 <rect class="surface" width="100%" height="100%" rx="6"/>
 ${text(20, 30, `Main thread work per update${where}`, 'class="title"')}
-${text(20, 50, "Milliseconds, lower is better. Each screen at its largest size.")}
+${text(20, 50, "Milliseconds, lower is better. Each screen at its largest size." + (cut ? " A bar with a gap runs off the scale." : ""))}
 <rect class="main" x="20" y="65" width="12" height="12" rx="2"/>${text(38, 75, "react-redux, main thread")}
 <rect class="worker" x="196" y="65" width="12" height="12" rx="2"/>${text(214, 75, "react-redux-omt, worker")}
 ${ticks

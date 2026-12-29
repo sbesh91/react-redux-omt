@@ -7,6 +7,7 @@ import { load, loadSelectors, loadThunks } from "./apps/load.state";
 import { pages, pageSelectors } from "./apps/pages.state";
 import { prices, priceSelectors } from "./apps/prices.state";
 import { search, searchSelectors } from "./apps/search.state";
+import { workspace, workspaceSelectors, workspaceThunks } from "./apps/workspace.state";
 import { benchSelectors, reducer as bench } from "./state";
 
 const reducer = combineReducers({
@@ -19,6 +20,7 @@ const reducer = combineReducers({
   pages,
   load,
   form,
+  workspace,
 });
 
 export const createStore = () => configureStore({ reducer });
@@ -33,9 +35,10 @@ export const selectors = {
   ...pageSelectors,
   ...loadSelectors,
   ...formSelectors,
+  ...workspaceSelectors,
 } as const;
 
-export const thunks = { ...loadThunks } as const;
+export const thunks = { ...loadThunks, ...workspaceThunks } as const;
 
 export type RootState = ReturnType<typeof reducer>;
 export type Selectors = typeof selectors;
