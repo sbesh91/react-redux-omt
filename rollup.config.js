@@ -9,10 +9,16 @@ const isProduction = process.env.NODE_ENV === "production";
 
 const extensions = [".js", ".jsx", ".ts", ".tsx"];
 
+// The JSX debug info holds absolute paths, which must not be published.
+const relativePaths = {
+  name: "relative-paths",
+  renderChunk: (code) => ({ code: code.replaceAll(`${process.cwd()}/`, ""), map: null }),
+};
+
 export default {
   input: "demo/index.html",
   output: {
-    dir: "docs",
+    dir: "docs/counter",
     format: "amd",
   },
   context: "globalThis",
@@ -38,5 +44,6 @@ export default {
     }),
     OMT(),
     html(),
+    relativePaths,
   ],
 };

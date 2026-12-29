@@ -2,6 +2,7 @@ bench
 rollup.bench.config.js
 rollup.workspace.config.js
 demo
+site
 docs
 dist
 rollup.config.js

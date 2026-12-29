@@ -800,7 +800,7 @@ define(['module', 'require', './selectors-a5197f72'], (function (module, require
     return last.current;
   }
 
-  var _jsxFileName = "/Users/stevenbeshensky/Documents/repos/react-redux-omt/demo/main.tsx";
+  var _jsxFileName = "demo/main.tsx";
   const worker = new Worker(new URL("store-d23cd92f.js", module.uri));
   initializeWorkerStoreListener(worker);
   function run() {
