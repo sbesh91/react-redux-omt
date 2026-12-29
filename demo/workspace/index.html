@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workspace, a react-redux-omt demo</title>
+  <meta name="description" content="An issue tracker with 300,000 issues, on a Redux store that can move between the main thread and a web worker while it runs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f5bd5'/%3E%3Cpath d='M8 11h16M8 16h11M8 21h6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    // Runs before the first paint, so the page never flashes the other theme.
+    var theme = null;
+    try { theme = localStorage.getItem("workspace-theme"); } catch (e) {}
+    if (theme !== "light" && theme !== "dark") {
+      theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.dataset.theme = theme;
+  </script>
+  <style>
+    html { background: #fbfbfc; }
+    html[data-theme="dark"] { background: #0f1013; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>This demo needs JavaScript.</noscript>
+  <script type="module" src="main.tsx"></script>
+</body>
+</html>

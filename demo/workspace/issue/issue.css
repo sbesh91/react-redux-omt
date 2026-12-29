@@ -1,0 +1,474 @@
+.issue-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.issue-note {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--muted);
+}
+
+/* Pickers */
+.issue-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.issue-picker > svg {
+  flex: none;
+}
+.issue-picker:hover,
+.issue-picker[aria-expanded="true"] {
+  background: var(--hover);
+}
+.issue-face {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.issue-picker-compact {
+  position: relative;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px;
+}
+.issue-picker-compact .issue-face {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.issue-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.issue-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.issue-date {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+.issue-date input {
+  flex: 1;
+}
+
+/* Focus ring and fields shared by the folder */
+.issue-page :is(a, button, input, textarea):focus-visible,
+.issue-create :is(a, button, input, textarea):focus-visible,
+.issue-picker:focus-visible,
+.issue-date input:focus-visible,
+.issue-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.issue-page :is(input, textarea),
+.issue-create :is(input:not([type="checkbox"]), textarea),
+.issue-search input,
+.issue-date input {
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+.issue-page ::placeholder,
+.issue-create ::placeholder,
+.issue-search ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Page */
+.issue-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+.issue-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.issue-bar nav {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.issue-bar nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.issue-bar nav a:hover {
+  color: var(--text);
+}
+.issue-bar [aria-current] {
+  color: var(--text);
+}
+.issue-scroll {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  min-height: 0;
+  overflow: auto;
+}
+.issue-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 32px 64px;
+}
+.issue-main h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 28px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.issue-title {
+  margin: 0 -8px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.issue-page .issue-title textarea {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  resize: none;
+  border-color: transparent;
+  background: none;
+  font-weight: 600;
+}
+.issue-page .issue-title textarea:hover {
+  border-color: var(--border);
+}
+.issue-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin-inline-start: auto;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+.issue-quiet:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.issue-page .issue-description textarea {
+  display: block;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  resize: none;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.issue-description-text {
+  margin: 0 -8px;
+  padding: 7px 9px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  cursor: text;
+}
+.issue-description-text:hover {
+  background: var(--hover);
+}
+.issue-empty {
+  margin: 0;
+  color: var(--muted);
+}
+.issue-markdown {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.issue-markdown p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.issue-markdown :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+.issue-markdown > * + * {
+  margin-top: 10px;
+}
+.issue-markdown a,
+.issue-inline-link {
+  color: var(--accent);
+}
+.issue-markdown code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--hover);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+.issue-progress .ui-progress {
+  width: 80px;
+}
+.issue-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.issue-refs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.issue-refs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 4px;
+  border-radius: var(--radius);
+}
+.issue-refs li:hover {
+  background: var(--hover);
+}
+.issue-link {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.issue-key {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.issue-link-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.issue-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.issue-add input {
+  flex: 1;
+  min-width: 0;
+}
+.issue-relation {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
+  align-items: start;
+}
+.issue-relation h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 32px;
+}
+.issue-relation > .issue-quiet {
+  margin: 4px 0;
+}
+.issue-relation > .issue-refs {
+  min-height: 32px;
+}
+.issue-timeline {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.issue-timeline time {
+  color: var(--muted);
+}
+.issue-event {
+  display: flex;
+  gap: 8px;
+  padding-inline-start: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.issue-event b {
+  color: var(--text);
+  font-weight: 500;
+}
+.issue-comment,
+.issue-composer {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.issue-comment-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.issue-composer:focus-within {
+  border-color: var(--accent);
+}
+.issue-page .issue-composer textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
+  resize: none;
+  border: 0;
+  outline: 0;
+}
+.issue-composer > div {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.issue-properties {
+  align-self: start;
+  padding: 24px 16px;
+}
+.issue-property {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  min-height: 32px;
+}
+.issue-property > span:first-child {
+  color: var(--muted);
+  line-height: 24px;
+}
+.issue-dates {
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+@container (max-width: 760px) {
+  .issue-scroll {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Puts the properties between the title and the description. */
+  .issue-main {
+    display: contents;
+  }
+  .issue-scroll {
+    padding: 16px;
+  }
+  .issue-scroll > *,
+  .issue-main > * {
+    flex: none;
+  }
+  .issue-title {
+    order: -2;
+  }
+  .issue-properties {
+    order: -1;
+    padding: 12px 0 0;
+  }
+}
+
+/* Dialogs and search */
+.issue-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.issue-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: auto;
+  cursor: pointer;
+}
+.issue-create form {
+  display: grid;
+  gap: 8px;
+  }
+.issue-create textarea {
+  resize: vertical;
+}
+.issue-create .issue-create-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.issue-create-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.issue-create-row .issue-picker {
+  border: 1px solid var(--border);
+}
+.issue-search {
+  box-sizing: border-box;
+  width: min(358px, 90vw);
+  padding: 6px;
+}
+.issue-search input {
+  width: 100%;
+}
+.issue-search ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.issue-search li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.issue-search li > svg {
+  flex: none;
+}
+.issue-search li[aria-selected="true"] {
+  background: var(--selected);
+}

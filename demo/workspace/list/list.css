@@ -1,0 +1,505 @@
+.list-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: var(--text);
+  background: var(--panel);
+  container: list-view / inline-size;
+}
+.list-header,
+.list-toolbar,
+.list-filters {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+}
+.list-header {
+  min-height: 44px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.list-header h1 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-header .list-muted {
+  white-space: nowrap;
+}
+.list-new {
+  margin-left: auto;
+}
+.list-toolbar,
+.list-filters {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.list-space {
+  flex: 1;
+}
+.list-muted {
+  color: var(--muted);
+}
+.list-late {
+  color: var(--danger);
+}
+.list-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.list-query {
+  width: 200px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: inherit;
+  background: var(--bg);
+  font: inherit;
+}
+.list-layouts {
+  display: flex;
+}
+.list-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.list-chip-edit {
+  max-width: 320px;
+  padding: 3px 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.list-chip-edit:hover {
+  background: var(--hover);
+}
+.list-query:focus-visible,
+.list-chip-edit:focus-visible,
+.list-group-toggle:focus-visible,
+.list-more:focus-visible,
+.list-title a:focus-visible,
+.list-card-title:focus-visible,
+.list-check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* List */
+
+.list-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  outline: none;
+}
+/* On the view, because the rows would cover it on the scroller. */
+.list-view:has(> .list-scroller:focus-visible:not([aria-activedescendant]))::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  content: "";
+  pointer-events: none;
+}
+.list-rows {
+  position: relative;
+  /* Skeleton rows: a short bar for the key, and a long one for the title. */
+  background: linear-gradient(var(--panel) 11px, transparent 11px 21px, var(--panel) 21px) 0 0 / 100% 32px,
+    linear-gradient(
+      90deg,
+      transparent 72px,
+      var(--hover) 72px 124px,
+      transparent 124px 160px,
+      var(--hover) 160px 420px,
+      transparent 420px
+    );
+}
+.list-row,
+.list-group {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  box-sizing: border-box;
+  height: 32px;
+  align-items: center;
+  scroll-margin: 32px 0 64px;
+}
+.list-row {
+  gap: 8px;
+  padding: 0 16px 0 8px;
+  background: var(--panel);
+  cursor: default;
+  user-select: none;
+}
+.list-row:hover {
+  background: var(--hover);
+}
+.list-row[aria-selected="true"] {
+  background: var(--selected);
+}
+.list-row[data-active="true"],
+.list-group[data-active="true"] {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.list-scroller:focus-visible [data-active="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.list-check {
+  display: flex;
+  width: 24px;
+  height: 100%;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.list-check input {
+  margin: 0;
+  opacity: 0;
+  accent-color: var(--accent);
+}
+.list-row:hover .list-check input,
+.list-row[data-active="true"] .list-check input,
+.list-check input:checked,
+.list-check input:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .list-check input {
+    opacity: 1;
+  }
+}
+.list-key {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.list-row .list-key {
+  width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list-title {
+  display: flex;
+  min-width: 80px;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+}
+.list-title a {
+  overflow: hidden;
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+}
+.list-mark:not(.list-late) {
+  color: var(--muted);
+}
+.list-labels {
+  max-width: 260px;
+  overflow: hidden;
+}
+/* Labels that do not fit wrap onto a line that is cut off, so none is cut in half. */
+.list-labels button {
+  max-width: 100%;
+  height: 24px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.list-tag {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  color: var(--muted);
+}
+.list-row:not(:hover, :focus-within, [data-active="true"]) .list-tag:not(.list-tag-narrow) {
+  opacity: 0;
+}
+.list-tag-narrow {
+  display: none;
+}
+.list-project {
+  width: 130px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-due,
+.list-updated {
+  width: 78px;
+  flex: none;
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+@container list-view (min-width: 800px) {
+  .list-title {
+    min-width: 210px;
+  }
+}
+@container list-view (max-width: 900px) {
+  .list-project,
+  .list-due {
+    display: none;
+  }
+}
+@container list-view (max-width: 640px) {
+  .list-updated,
+  .list-labels .ui-label {
+    display: none;
+  }
+  .list-tag-narrow {
+    display: inline-flex;
+  }
+}
+/* On a phone the title needs the room more than the identifier. */
+@container list-view (max-width: 420px) {
+  .list-row .list-key {
+    display: none;
+  }
+}
+
+.list-group {
+  justify-content: space-between;
+  padding: 0 16px 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.list-sticky {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin-bottom: -32px;
+}
+.list-group-toggle {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: var(--radius);
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+}
+.list-group-toggle:hover {
+  background: var(--hover);
+}
+.list-group-toggle .list-muted {
+  font-weight: 400;
+}
+.list-caret {
+  display: inline-flex;
+  color: var(--muted);
+}
+.list-group-toggle[aria-expanded="true"] .list-caret {
+  transform: rotate(90deg);
+}
+.list-group-icon {
+  display: inline-flex;
+}
+
+/* Board */
+
+.list-board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto hidden;
+}
+.list-columns {
+  position: relative;
+  height: 100%;
+}
+.list-column {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  width: 300px;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 0 6px;
+}
+.list-column-header {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+}
+.list-column-header h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-cards {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 2px 64px;
+  overflow: hidden auto;
+  list-style: none;
+}
+.list-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.list-card[draggable="true"] {
+  cursor: grab;
+}
+.list-card:hover {
+  border-color: var(--muted);
+}
+.list-card[data-active="true"] {
+  border-color: var(--accent);
+}
+.list-card-selected {
+  background: var(--selected);
+}
+.list-card-empty {
+  height: 92px;
+  box-sizing: border-box;
+  background: var(--hover);
+}
+.list-card-top,
+.list-card-fields {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.list-card-top input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.list-card-fields {
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.list-card-fields > span,
+.list-card-fields .issue-picker {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.list-card-title {
+  border-radius: 3px;
+  color: inherit;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.list-card-project {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.list-more {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: none;
+  font: inherit;
+}
+.list-more:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+/* Cards have a fixed order, so the whole column is the target and not a place in it. */
+.list-drop {
+  position: absolute;
+  z-index: 1;
+  inset: 40px 6px 6px;
+  padding-top: 12px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--selected) 80%, transparent);
+  font-weight: 600;
+  pointer-events: none;
+  text-align: center;
+}
+
+/* Selection */
+
+.list-bulk {
+  position: absolute;
+  z-index: 2;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+.app:has(.list-bulk) .ui-toasts {
+  bottom: 72px;
+}
+.list-bulk-count {
+  padding: 0 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.list-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

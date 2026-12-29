@@ -1,0 +1,27 @@
+.help-groups {
+  columns: 2 240px;
+  column-gap: 32px;
+}
+.help-groups section {
+  margin-bottom: 20px;
+  break-inside: avoid;
+}
+.help-groups h3 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.help-groups dl {
+  margin: 0;
+}
+.help-groups dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+.help-groups dd {
+  margin: 0;
+}

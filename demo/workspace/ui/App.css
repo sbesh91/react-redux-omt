@@ -1,0 +1,123 @@
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.app {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+}
+.app-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app-skip {
+  position: absolute;
+  z-index: 60;
+  top: 8px;
+  left: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+.app-skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.app-sidebar {
+  flex: none;
+  height: 100%;
+}
+.app-overlay {
+  position: absolute;
+  z-index: 50;
+  inset: 0 auto 0 0;
+  max-width: 85vw;
+  box-shadow: var(--shadow);
+}
+.app-backdrop {
+  position: absolute;
+  z-index: 40;
+  inset: 0;
+  background: rgb(10 10 20 / 0.35);
+}
+.app-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.app-bar {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+.app-main {
+  position: relative;
+  display: flex;
+  overflow: auto;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+  background: var(--panel);
+}
+
+.app-loading {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 24px;
+  text-align: center;
+}
+.app-loading p {
+  margin: 0;
+}
+.app-loading > p {
+  margin-top: 20px;
+  font-weight: 500;
+}
+.app-loading > .app-loading-note {
+  max-width: 44ch;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.app-spinner {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.app-spinner > * {
+  grid-area: 1 / 1;
+}
+.app-spinner circle {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 4;
+  transform-origin: 36px 36px;
+}
+.app-spinner circle + circle {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.app-spinner span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

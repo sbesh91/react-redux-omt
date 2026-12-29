@@ -1,5 +1,6 @@
 bench
 rollup.bench.config.js
+rollup.workspace.config.js
 demo
 docs
 dist
