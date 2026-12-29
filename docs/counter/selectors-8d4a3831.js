@@ -1992,12 +1992,27 @@ define(['exports'], (function (exports) { 'use strict';
 	          listeners.set(subscription.id, subscription);
 	          lastSent.delete(subscription.id);
 	        });
-	        sendResults(data.add);
+	        // Results that are due will include these, from the same state.
+	        if (!resultsDue) sendResults(data.add);
 	        break;
 	    }
 	  });
-	  store.subscribe(() => {
+
+	  // The message to itself arrives after the actions that are already waiting,
+	  // so a backlog runs the selectors once instead of once per action.
+	  const {
+	    port1,
+	    port2
+	  } = new MessageChannel();
+	  let resultsDue = false;
+	  port1.onmessage = () => {
+	    resultsDue = false;
 	    sendResults(listeners.values());
+	  };
+	  store.subscribe(() => {
+	    if (resultsDue) return;
+	    resultsDue = true;
+	    port2.postMessage(null);
 	  });
 
 	  // Thunks get this dispatch too, so one worker thunk can call another.
@@ -2114,4 +2129,4 @@ define(['exports'], (function (exports) { 'use strict';
 	exports.selectors = selectors;
 
 }));
-//# sourceMappingURL=selectors-a5197f72.js.map
+//# sourceMappingURL=selectors-8d4a3831.js.map

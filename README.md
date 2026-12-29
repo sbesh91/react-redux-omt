@@ -134,6 +134,8 @@ It returns an object whose `value` is the current result. Until the worker first
 
 `dispatch` is the same basic function as `useDispatch` gives you, but without the hook to get a reference to it. You can pass your exported actions to it exactly as you would with `useDispatch` and `react-redux` on the main thread
 
+Every action runs in order. When several are waiting in the worker, the selectors run once after them, so the page gets the latest values and may not see the ones in between.
+
 ```typescript
 const CounterDemo = () => {
   const one = useWorkerSelector(selectors.one);

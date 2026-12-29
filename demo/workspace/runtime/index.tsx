@@ -186,17 +186,17 @@ function loadedInto(from: Connection) {
   if (from !== connection || ready) return;
   ready = true;
   stats.loadMs = performance.now() - requestedAt;
-  held.splice(0).forEach(send);
+  held.splice(0).forEach((action) => send(action));
   update({ switching: false });
 }
 
-function send(action: AnyAction) {
+function send(action: AnyAction, due = performance.now()) {
   record(journal, action);
   sent++;
   stats.dispatches++;
   // A hidden page never paints.
   if (!document.hidden) {
-    waiting.add({ revision: sent, at: performance.now(), type: action.type });
+    waiting.add({ revision: sent, at: due, type: action.type });
   }
   connection.send(action);
 }
@@ -222,8 +222,8 @@ function painted(revision: number) {
   });
 }
 
-export function dispatch(action: AnyAction) {
-  if (ready) send(action);
+export function dispatch(action: AnyAction, due?: number) {
+  if (ready) send(action, due);
   else held.push(action);
 }
 
