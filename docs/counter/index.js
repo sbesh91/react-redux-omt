@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['module', 'require', './selectors-a5197f72'], (function (module, require, selectors) { 'use strict';
+define(['module', 'require', './selectors-8d4a3831'], (function (module, require, selectors) { 'use strict';
 
   var reactDomExports = {};
   var reactDom = {
@@ -801,7 +801,7 @@ define(['module', 'require', './selectors-a5197f72'], (function (module, require
   }
 
   var _jsxFileName = "demo/main.tsx";
-  const worker = new Worker(new URL("store-d23cd92f.js", module.uri));
+  const worker = new Worker(new URL("store-1b33b4b3.js", module.uri));
   initializeWorkerStoreListener(worker);
   function run() {
     reactDomExports.render( /*#__PURE__*/selectors.React.createElement(CounterDemo, {

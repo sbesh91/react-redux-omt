@@ -134,6 +134,8 @@ It returns an object whose `value` is the current result. Until the worker first
 
 `dispatch` is the same basic function as `useDispatch` gives you, but without the hook to get a reference to it. You can pass your exported actions to it exactly as you would with `useDispatch` and `react-redux` on the main thread
 
+Every action runs in order. When several are waiting in the worker, the selectors run once after them, so the page gets the latest values and may not see the ones in between.
+
 ```typescript
 const CounterDemo = () => {
   const one = useWorkerSelector(selectors.one);
@@ -267,7 +269,7 @@ It then repeats the largest size of each screen with the CPU slowed 4x, to show 
 
 ![Bar chart of main thread work per update on a CPU slowed 4x, comparing react-redux with react-redux-omt](bench/results-slow.svg)
 
-The gap grows in both directions. Loading 50,000 posts keeps the main thread busy for about 200 ms on the main thread store and 5 ms with the worker. Showing 1,000 new connected components costs about a fifth more main thread work with the worker, and takes about 47 ms instead of 24 ms to fill in.
+The gap grows in both directions. Loading 50,000 posts keeps the main thread busy for about 200 ms on the main thread store and 3 ms with the worker. Showing 1,000 new connected components costs about a quarter more main thread work with the worker, and takes about 45 ms instead of 22 ms to fill in.
 
 There are three groups of scenarios. The chart shows the first two:
 

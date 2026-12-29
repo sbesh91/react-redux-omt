@@ -5,7 +5,6 @@ import { Comment, IssueChanges, NewIssue, now, synced } from "../contract";
 const PEOPLE = 1_000;
 const TEAMS = 40;
 const RECENT = 2_000;
-const MAX_PENDING = 5;
 
 const TITLES = [
   "Checkout button stays disabled after a failed payment",
@@ -72,7 +71,8 @@ export function randomSync(size: number, newId: () => number) {
 }
 
 interface Connection {
-  send(action: AnyAction): void;
+  /** `due` is when the page should have shown the first update that this one stands for. */
+  send(action: AnyAction, due: number): void;
   pending(): number;
   skipped(count: number): void;
   newId(): number;
@@ -88,7 +88,10 @@ export function createSimulator({ send, pending, skipped, newId }: Connection) {
 
     const period = 1_000 / rate;
     let due = performance.now() + period;
+    let firstDue: number | null = null;
     const tick = () => {
+      // A skipped update is as late as the next one sent, whichever thread was behind.
+      firstDue ??= due;
       // Updates that came due while this thread was blocked never got a tick of their own.
       const missed = Math.floor((performance.now() - due) / period);
       if (missed > 0) {
@@ -98,8 +101,10 @@ export function createSimulator({ send, pending, skipped, newId }: Connection) {
       due += period;
       // Set before sending, which may pause or change the rate.
       timer = setTimeout(tick, Math.max(0, due - performance.now()));
-      if (pending() > MAX_PENDING) skipped(1);
-      else send(randomSync(size, newId));
+      // One at a time, so both modes have the same queue.
+      if (pending() > 0) return skipped(1);
+      send(randomSync(size, newId), firstDue);
+      firstDue = null;
     };
     timer = setTimeout(tick, period);
   };

@@ -67,7 +67,7 @@ if (!self.define) {
     });
   };
 }
-define(['module', 'require', './store-b57762b4'], (function (module, require, store) { 'use strict';
+define(['module', 'require', './store-df1e3dc0'], (function (module, require, store) { 'use strict';
 
   var reactDomExports = {};
   var reactDom = {
@@ -1219,7 +1219,6 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
   const PEOPLE = 1_000;
   const TEAMS = 40;
   const RECENT = 2_000;
-  const MAX_PENDING = 5;
   const TITLES$2 = ["Checkout button stays disabled after a failed payment", "Search results jump while typing", "Add keyboard navigation to the date picker", "Export fails for workspaces with archived projects", "Login page flashes the old theme", "Retry webhooks that time out", "Show who changed a setting in the audit log", "Reduce memory use of the activity chart"];
   const COMMENTS = ["Picked this up, I should have something to review today.", "I can reproduce it on staging, but not locally.", "The fix is out, can someone confirm?", "Moving this along, the design is approved.", "Two more customers reported this today.", "Let's keep this small and do the rest in a follow-up."];
   // In review, in progress, todo, and done come up more often than backlog and canceled.
@@ -1301,7 +1300,10 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
       if (rate <= 0) return;
       const period = 1_000 / rate;
       let due = performance.now() + period;
+      let firstDue = null;
       const tick = () => {
+        // A skipped update is as late as the next one sent, whichever thread was behind.
+        firstDue ??= due;
         // Updates that came due while this thread was blocked never got a tick of their own.
         const missed = Math.floor((performance.now() - due) / period);
         if (missed > 0) {
@@ -1311,7 +1313,10 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
         due += period;
         // Set before sending, which may pause or change the rate.
         timer = setTimeout(tick, Math.max(0, due - performance.now()));
-        if (pending() > MAX_PENDING) skipped(1);else send(randomSync(size, newId));
+        // One at a time, so both modes have the same queue.
+        if (pending() > 0) return skipped(1);
+        send(randomSync(size, newId), firstDue);
+        firstDue = null;
       };
       timer = setTimeout(tick, period);
     };
@@ -1381,7 +1386,7 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
     });
   }
   function connectWorker(id) {
-    const worker = new Worker(new URL("worker-5836edd5.js", module.uri));
+    const worker = new Worker(new URL("worker-f51e3830.js", module.uri));
     worker.addEventListener("error", event => fail(id, event.message || event));
     worker.addEventListener("messageerror", event => fail(id, event));
     const {
@@ -1455,12 +1460,12 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
     if (from !== connection || ready) return;
     ready = true;
     stats.loadMs = performance.now() - requestedAt;
-    held.splice(0).forEach(send);
+    held.splice(0).forEach(action => send(action));
     update({
       switching: false
     });
   }
-  function send(action) {
+  function send(action, due = performance.now()) {
     record(journal, action);
     sent++;
     stats.dispatches++;
@@ -1468,7 +1473,7 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
     if (!document.hidden) {
       waiting.add({
         revision: sent,
-        at: performance.now(),
+        at: due,
         type: action.type
       });
     }
@@ -1507,8 +1512,8 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
       port2.postMessage(null);
     });
   }
-  function dispatch(action) {
-    if (ready) send(action);else held.push(action);
+  function dispatch(action, due) {
+    if (ready) send(action, due);else held.push(action);
   }
   const newId = () => ++lastId;
   const SEEDED_PROJECTS = 1_200;
@@ -11663,7 +11668,7 @@ define(['module', 'require', './store-b57762b4'], (function (module, require, st
         lineNumber: 382,
         columnNumber: 9
       }
-    }, "From an action to the paint that shows it."), /*#__PURE__*/store.React.createElement(Stat, {
+    }, "From an update being due to the paint that shows it. Skipped updates count until the next one shows."), /*#__PURE__*/store.React.createElement(Stat, {
       label: "Store work per second",
       value: /*#__PURE__*/store.React.createElement("span", {
         className: "perf-key",

@@ -58,7 +58,7 @@ interface StoreStats {
   loadMs: number | null;                            // last load, from request to ready
 }
 const stats: StoreStats;
-function onUpdate(listener: (u: { ms: number; mode: Mode; type: string }) => void): () => void; // dispatch to paint
+function onUpdate(listener: (u: { ms: number; mode: Mode; type: string }) => void): () => void; // due to paint
 ```
 
 ### `ui/route.ts`

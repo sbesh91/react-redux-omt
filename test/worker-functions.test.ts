@@ -24,7 +24,9 @@ describe("initialize worker store", () => {
   const original = {
     addEventListener: scope.addEventListener,
     postMessage: scope.postMessage,
+    MessageChannel: scope.MessageChannel,
   };
+  let tasks: (() => void)[];
   let sent: unknown[];
   let receive: (message: unknown) => void;
 
@@ -45,6 +47,11 @@ describe("initialize worker store", () => {
   beforeEach(() => {
     waiting = [];
     sent = [];
+    tasks = [];
+    scope.MessageChannel = class {
+      port1 = { onmessage: () => {} };
+      port2 = { postMessage: () => tasks.push(() => this.port1.onmessage()) };
+    };
     scope.postMessage = (message: unknown) => sent.push(message);
     scope.addEventListener = (_: string, listener: (event: any) => void) => {
       receive = (data) => listener({ data });
@@ -77,6 +84,9 @@ describe("initialize worker store", () => {
   const flush = () =>
     receive({ type: "subscriptions", add: waiting.splice(0), remove: [] });
 
+  /** Runs what the store left for after the messages that were already waiting. */
+  const runTasks = () => tasks.splice(0).forEach((task) => task());
+
   const sentIds = () =>
     (sent as { id: string }[][]).map((batch) =>
       batch.map(({ id }) => id)
@@ -96,6 +106,7 @@ describe("initialize worker store", () => {
     sent = [];
     receive({ type: "subscriptions", add: [], remove: ["a"] });
     receive({ type: "dispatch", action: { type: "test" } });
+    runTasks();
 
     assert.deepStrictEqual(sent, []);
   });
@@ -116,6 +127,7 @@ describe("initialize worker store", () => {
 
     receive({ type: "dispatch", action: structuredClone(load(2, 3)) });
     await new Promise((resolve) => setTimeout(resolve));
+    runTasks();
 
     assert.deepStrictEqual(sent.at(-1), [{ id: "a", value: start + 6 }]);
   });
@@ -127,6 +139,7 @@ describe("initialize worker store", () => {
 
     receive({ type: "dispatch", action: structuredClone(nested()) });
     await new Promise((resolve) => setTimeout(resolve));
+    runTasks();
 
     assert.deepStrictEqual(sent.at(-1), [{ id: "a", value: start + 2 }]);
   });
@@ -171,11 +184,46 @@ describe("initialize worker store", () => {
 
     sent = [];
     receive({ type: "dispatch", action: { type: "test" } });
+    runTasks();
 
     assert.deepStrictEqual(sent, [
       [
         { id: "a", value: start + 1 },
         { id: "b", value: start + 11 },
+      ],
+    ]);
+  });
+
+  it("should send only the last result of actions that were waiting together", () => {
+    subscribe("a", "count");
+    flush();
+    const start = (sent[0] as { value: number }[])[0]!.value;
+
+    sent = [];
+    for (let i = 0; i < 3; i++) {
+      receive({ type: "dispatch", action: { type: "test" } });
+    }
+    assert.deepStrictEqual(sent, []);
+    runTasks();
+
+    assert.deepStrictEqual(sent, [[{ id: "a", value: start + 3 }]]);
+  });
+
+  it("should send a new subscription together with the results that are due", () => {
+    subscribe("a", "count");
+    flush();
+    const start = (sent[0] as { value: number }[])[0]!.value;
+
+    sent = [];
+    receive({ type: "dispatch", action: { type: "test" } });
+    subscribe("b", "count");
+    flush();
+    runTasks();
+
+    assert.deepStrictEqual(sent, [
+      [
+        { id: "a", value: start + 1 },
+        { id: "b", value: start + 1 },
       ],
     ]);
   });
@@ -188,6 +236,7 @@ describe("initialize worker store", () => {
 
     sent = [];
     receive({ type: "dispatch", action: { type: "test" } });
+    runTasks();
 
     assert.deepStrictEqual(sentIds(), [["a"]]);
   });
@@ -201,12 +250,14 @@ describe("initialize worker store", () => {
 
     scope.postMessage = (message: unknown) => sent.push(message);
     receive({ type: "dispatch", action: { type: "test" } });
+    runTasks();
 
     assert.deepStrictEqual(sent, [[{ id: "a", value: undefined }]]);
   });
 
   it("should send nothing when there are no subscribers", () => {
     receive({ type: "dispatch", action: { type: "test" } });
+    runTasks();
 
     assert.deepStrictEqual(sent, []);
   });

@@ -387,7 +387,7 @@ function Stats() {
               : `p50 ${formatMs(s.updateP50)}, p95 ${formatMs(s.updateP95!)}`
           }
         >
-          From an action to the paint that shows it.
+          From an update being due to the paint that shows it. Skipped updates count until the next one shows.
         </Stat>
         <Stat
           label="Store work per second"
