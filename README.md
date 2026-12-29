@@ -16,7 +16,7 @@ It needs React 18 or later. Build the page and the worker with the same version 
 
 ## Demo
 
-[react-redux-omt](https://sbesh91.github.io/react-redux-omt/)
+[react-redux-omt](https://sbesh91.github.io/react-redux-omt/) is a counter. [Workspace](https://sbesh91.github.io/react-redux-omt/workspace/) is a full issue tracker, see [Workspace demo](#workspace-demo).
 
 ## Typical Redux configuration
 
@@ -241,6 +241,19 @@ function NameInput({ id, initial }: { id: number; initial: string }) {
 - **Thunks:** `dispatch` accepts plain actions and [worker thunks](#load-data-in-the-worker). Other functions cannot be sent to a worker.
 - **Browser APIs:** worker thunks have `fetch` and `indexedDB`, but no `window`, `document`, or `localStorage`.
 - **RTK Query:** its React hooks, such as `useGetPostsQuery`, need a store on the main thread.
+
+## Workspace demo
+
+[The workspace](https://sbesh91.github.io/react-redux-omt/workspace/) is an issue tracker, similar to Linear, with 300,000 issues and simulated teammates who keep changing them. It switches between a `react-redux` store on the main thread and this library's worker store while it runs, and keeps your changes when it does. The performance pane charts frame rate and update latency, so you can compare the two while you use the app. There is no sign-in, and a reload starts over.
+
+Add `?store=main` to start on the main thread, or `?size=50000` for a smaller workspace. The code is in `demo/workspace`. To run it locally:
+
+```
+npm run demo
+npm run serve
+```
+
+Then open `http://localhost:8080/workspace/`.
 
 ## Benchmarks
 

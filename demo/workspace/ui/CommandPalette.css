@@ -1,0 +1,109 @@
+/* The search box says what the dialog is, and the dialog keeps its accessible name. */
+.palette .ui-dialog-header {
+  display: none;
+}
+.palette .ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.palette-field {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.palette-field:focus-within {
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px var(--accent);
+}
+.palette-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 15px var(--font);
+}
+.palette-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.palette-list {
+  overflow: auto;
+  min-height: 0;
+  max-height: 420px;
+  padding: 0 6px;
+  overscroll-behavior: contain;
+}
+.palette-list:not(:empty) {
+  padding-bottom: 6px;
+}
+.palette-group {
+  padding: 10px 8px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  cursor: default;
+  scroll-margin: 32px 0 6px;
+}
+.palette-item[aria-selected="true"] {
+  background: var(--selected);
+}
+.palette-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+}
+.palette-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.palette-label {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-hint {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.palette mark {
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+.palette-none:not(:empty) {
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+@media (forced-colors: active) {
+  .palette-item[aria-selected="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

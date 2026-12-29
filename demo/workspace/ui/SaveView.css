@@ -1,0 +1,33 @@
+.ui-dialog.save-view {
+  width: min(400px, calc(100vw - 32px));
+}
+.save-view label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.save-view input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: 13px var(--font);
+}
+.save-view input:focus-visible {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.save-view p {
+  margin: 8px 0 16px;
+  color: var(--muted);
+}
+.save-view footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
