@@ -17,6 +17,15 @@ import { seedPrices } from "./apps/prices.state";
 import { searchApp } from "./apps/search";
 import { seedSearch } from "./apps/search.state";
 import {
+  changeStatus,
+  filterIssues,
+  firstLoad,
+  liveSync,
+  openIssues,
+  switchTeam,
+} from "./apps/workspace";
+import { clearWorkspace, seedWorkspace } from "./apps/workspace.state";
+import {
   benchSelectors,
   ingest,
   makeItems,
@@ -78,6 +87,9 @@ const scenario = (
   }));
 
 const none = () => [];
+
+// Three years of work by 1,000 people, about two issues each per week.
+const WORKSPACE = [300_000];
 
 export const cells: Cell[] = [
   ...scenario(
@@ -159,6 +171,58 @@ export const cells: Cell[] = [
     "fields",
     [10, 100],
     (fields) => ({ seed: seedForm(fields), ...formApp(fields) })
+  ),
+  ...scenario(
+    "workspace-load",
+    "Workspace first load",
+    "An issue tracker downloads a whole workspace into an empty store: 1,000 people, 300,000 issues, and 600,000 comments, about 170 MB of JSON.",
+    "issues",
+    WORKSPACE,
+    (issues) => ({ seed: clearWorkspace(0), ...firstLoad(issues) })
+  ),
+  ...scenario(
+    "workspace-sync",
+    "Workspace live sync",
+    "Four times a second, teammates change eight issues and add three comments, one on the open issue. The list, team counts, and cycle progress update.",
+    "issues",
+    WORKSPACE,
+    (issues) => ({
+      seed: seedWorkspace(issues),
+      everyMs: 250,
+      ...liveSync(issues),
+    })
+  ),
+  ...scenario(
+    "workspace-filter",
+    "Workspace filter",
+    "Someone types into a filter that searches the titles of every issue in the workspace.",
+    "issues",
+    WORKSPACE,
+    (issues) => ({ seed: seedWorkspace(issues), ...filterIssues })
+  ),
+  ...scenario(
+    "workspace-team",
+    "Workspace switch team",
+    "Clicking another team shows its issues, status counts, and cycle progress.",
+    "issues",
+    WORKSPACE,
+    (issues) => ({ seed: seedWorkspace(issues), ...switchTeam })
+  ),
+  ...scenario(
+    "workspace-issue",
+    "Workspace open issue",
+    "Clicking an issue shows its details, sub-issues, blocker, and comments.",
+    "issues",
+    WORKSPACE,
+    (issues) => ({ seed: seedWorkspace(issues), ...openIssues })
+  ),
+  ...scenario(
+    "workspace-status",
+    "Workspace change status",
+    "Clicking a status moves the open issue to another group and updates the counts and cycle progress.",
+    "issues",
+    WORKSPACE,
+    (issues) => ({ seed: seedWorkspace(issues), ...changeStatus })
   ),
   ...scenario(
     "derive",

@@ -7,6 +7,7 @@ import { cpus, tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { createWorkspace } from "./apps/workspace.data.ts";
 import { renderChart } from "./chart.mjs";
 import { slowDown } from "./slowdown.mjs";
 
@@ -59,11 +60,26 @@ const posts = (count) =>
     }))
   );
 const responses = new Map();
+const workspaces = new Map();
+
+/** One table of the workspace as JSON. Encoded once, because the largest are around 100 MB. */
+function workspaceTable(pathname) {
+  if (!responses.has(pathname)) {
+    const [, , size, name] = pathname.split("/");
+    if (!workspaces.has(size)) workspaces.set(size, createWorkspace(Number(size)));
+    responses.set(pathname, Buffer.from(JSON.stringify(workspaces.get(size)[name])));
+  }
+  return responses.get(pathname);
+}
 
 const server = createServer((req, res) => {
   const { pathname } = new URL(req.url, "http://localhost");
   const name = basename(pathname);
-  if (pathname.startsWith("/posts/")) {
+  if (pathname.startsWith("/workspace/")) {
+    res.setHeader("content-type", "application/json");
+    res.setHeader("cache-control", "no-store");
+    res.end(workspaceTable(pathname));
+  } else if (pathname.startsWith("/posts/")) {
     if (!responses.has(name)) responses.set(name, posts(Number(name)));
     res.setHeader("content-type", "application/json");
     res.setHeader("cache-control", "no-store");
@@ -403,6 +419,9 @@ const table = (rows, labels = sizeColumn(rows)) => {
 for (const [heading, screen] of [["Real-world screens", true], ["Single costs", false]]) {
   const group = results.filter((r) => r.screen === screen);
   if (group.length) lines.push("", `## ${heading}`);
+  if (group.length && screen) {
+    lines.push("", "Main heap leaves out the worker's own heap, which is where the worker store keeps its data.");
+  }
   for (const name of new Set(group.map((r) => r.scenario))) {
     const rows = group.filter((r) => r.scenario === name);
     lines.push("", `### ${name}`, "", rows[0].question, "", ...table(rows));
