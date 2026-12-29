@@ -16,7 +16,7 @@ It needs React 18 or later. Build the page and the worker with the same version 
 
 ## Demo
 
-[react-redux-omt](https://sbesh91.github.io/react-redux-omt/) is a counter. [Workspace](https://sbesh91.github.io/react-redux-omt/workspace/) is a full issue tracker, see [Workspace demo](#workspace-demo).
+[Workspace](https://sbesh91.github.io/react-redux-omt/workspace/) is a full issue tracker, see [Workspace demo](#workspace-demo). [Counter](https://sbesh91.github.io/react-redux-omt/counter/) is the small example used below. The [website](https://sbesh91.github.io/react-redux-omt/) gives an overview; its source is in `site`.
 
 ## Typical Redux configuration
 

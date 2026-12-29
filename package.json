@@ -19,7 +19,7 @@
     "bench": "node bench/run.mjs",
     "deploy": "np",
     "watch-demo": "rollup -c -w -m",
-    "demo": "rollup -c -m && rollup -c rollup.workspace.config.js -m",
+    "demo": "rollup -c -m && rollup -c rollup.workspace.config.js -m && cp -R site/. docs/",
     "serve": "statikk --port 8080 --coi docs"
   },
   "keywords": [

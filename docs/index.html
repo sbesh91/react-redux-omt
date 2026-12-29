@@ -1,1 +1,297 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document</title></head><body><main id="root"></main><style>body{overflow:hidden}h1,p{animation:3s ease-in-out infinite alternate slidein}p{animation-delay:.5s}button{animation-delay:1s}@keyframes slidein{from{transform:translateX(0)}to{transform:translateX(300px)}}</style><script src="./index.js" defer=""></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>react-redux-omt: run your Redux store in a web worker</title>
+  <meta name="description" content="Move your Redux store, reducers, and selectors into a web worker, and keep the main thread free for input and rendering. For React 18 and later.">
+  <link rel="canonical" href="https://sbesh91.github.io/react-redux-omt/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://sbesh91.github.io/react-redux-omt/">
+  <meta property="og:title" content="Run your Redux store in a web worker">
+  <meta property="og:description" content="Keep the main thread free for input and rendering. Try it on an issue tracker with 300,000 issues.">
+  <meta property="og:image" content="https://sbesh91.github.io/react-redux-omt/workspace.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2307584b'/%3E%3Cpath d='M6 11h20' stroke='%23ff9a5c' stroke-width='6'/%3E%3Cpath d='M6 21h5' stroke='white' stroke-width='6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+  <style>
+    /* Same code as the workspace demo: orange is the main thread, green is the worker. */
+    :root {
+      color-scheme: light;
+      --field: #07584b;
+      --worker: #0a7763;
+      --main: #a84410;
+      --main-on-field: #ff9a5c;
+      --ink: #0b2620;
+      --muted: #48625b;
+      --wash: #e6f1ee;
+      --line: #c3d8d2;
+      --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font: 400 1.0625rem/1.6 Archivo, system-ui, sans-serif; color: var(--ink); background: #fff; }
+    .wrap { width: min(72rem, 100% - 2.5rem); margin-inline: auto; }
+    h1, h2 { font-stretch: 125%; font-weight: 650; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; margin: 0; }
+    h1 { font-size: clamp(2.3rem, 6.2vw, 4.75rem); max-width: 15ch; }
+    h2 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); max-width: 22ch; }
+    h3 { font-size: 1.125rem; line-height: 1.35; margin: 0; }
+    p { margin: 0; max-width: 62ch; text-wrap: pretty; }
+    a { color: var(--worker); text-underline-offset: .2em; }
+    code { font: .9em var(--code); }
+    :focus-visible { outline: 3px solid var(--main); outline-offset: 3px; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem 1rem; z-index: 1; }
+
+    .hero { background: var(--field); color: #fff; padding-block: 1.25rem 4.5rem; }
+    .hero a, .end a { color: #fff; }
+    .hero :focus-visible, .end :focus-visible { outline-color: var(--main-on-field); }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-bottom: clamp(3rem, 8vw, 6rem); }
+    nav strong { margin-right: auto; }
+    nav a { text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .lede { font-size: 1.25rem; line-height: 1.5; margin-top: 1.5rem; max-width: 54ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+    .hero .button, .end .button { background: #fff; color: var(--field); }
+    .button { display: inline-block; padding: .8rem 1.35rem; border-radius: 4px; font-weight: 650; text-decoration: none; }
+    .button:hover { text-decoration: underline; }
+    .install { display: flex; align-items: center; border: 1px solid #ffffff80; border-radius: 4px; padding-left: 1.1rem; }
+    .install button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: .8rem 1.1rem; cursor: pointer; min-width: 5.6rem; }
+    .install button:hover { text-decoration: underline; }
+
+    /* Each cell is one 16.7 ms frame, so bar widths are to scale. */
+    .strip { margin: clamp(3rem, 7vw, 5rem) 0 0; }
+    .lane + .lane { margin-top: 1.5rem; }
+    .lane div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-bottom: .4rem; }
+    .lane b { font-stretch: 115%; }
+    .frames { height: 3.5rem; border: 1px solid #ffffff70;
+      background: repeating-linear-gradient(90deg, #ffffff45 0 1px, transparent 1px calc(100% / 16)); }
+    .bar { height: 100%; width: calc(var(--ms) / (16 * 1000 / 60) * 100%); background: #fff; animation: fill 1.4s linear both; }
+    .bar.main { background: var(--main-on-field); }
+    @keyframes fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    figcaption { margin-top: 1.25rem; max-width: 72ch; font-size: 1rem; color: #d7ebe6; }
+
+    section { padding-block: clamp(4rem, 9vw, 7rem); }
+    section h2 + p { margin-top: 1.1rem; }
+    .demo { background: var(--wash); }
+    .demo img { display: block; width: 100%; height: auto; margin-top: 2.75rem; border: 1px solid var(--line); border-radius: 8px; }
+    .demo .actions { align-items: center; gap: 1rem 1.75rem; }
+    .demo .button { background: var(--field); color: #fff; }
+
+    .steps { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; gap: 3rem; }
+    .steps li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 1.25rem 3rem; align-items: start; }
+    .steps p { margin-top: .5rem; color: var(--muted); }
+    .file { border-top: 5px solid var(--worker); background: var(--wash); }
+    .file.main { border-color: var(--main); }
+    .file div { padding: .7rem 1.25rem 0; font-size: .95rem; font-weight: 600; color: var(--worker); }
+    .file.main div { color: var(--main); }
+    pre { margin: 0; padding: .7rem 1.25rem 1.25rem; overflow-x: auto; font: .875rem/1.65 var(--code); }
+
+    .results { padding-top: 0; }
+    .scroll { overflow-x: auto; margin-top: 2.5rem; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    caption { text-align: left; color: var(--muted); padding-bottom: 1rem; }
+    th, td { padding: .7rem 1rem .7rem 0; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    th:first-child { text-align: left; white-space: normal; min-width: 11rem; }
+    tbody th { font-weight: 500; }
+    td:last-child, th:last-child { padding-right: 0; }
+    td:nth-child(3) { color: var(--main); font-weight: 600; }
+    td:nth-child(4) { color: var(--worker); font-weight: 600; }
+    .results .after { margin-top: 1.5rem; color: var(--muted); }
+
+    .fit { background: var(--wash); }
+    .fit .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 2.5rem 4rem; margin-top: 2.5rem; }
+    .fit ul { margin: .9rem 0 0; padding-left: 1.2rem; }
+    .fit li + li { margin-top: .6rem; }
+
+    .end { background: var(--field); color: #fff; padding-block: 4.5rem 2.5rem; }
+    .links { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 4rem; }
+
+    @media (max-width: 48rem) { .steps li { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 34rem) {
+      nav { column-gap: 1.1rem; }
+      table { font-size: .9rem; }
+      th, td { padding-right: .6rem; white-space: normal; }
+      th:first-child { min-width: 0; }
+      th:nth-child(2), td:nth-child(2) { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bar { animation: none; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+  <header class="hero">
+    <div class="wrap">
+      <nav aria-label="Main">
+        <strong>react-redux-omt</strong>
+        <a href="workspace/">Demo</a>
+        <a href="https://github.com/sbesh91/react-redux-omt#readme">Docs</a>
+        <a href="https://github.com/sbesh91/react-redux-omt">GitHub</a>
+      </nav>
+      <h1>Move Redux off the main thread</h1>
+      <p class="lede">react-redux-omt runs your store, reducers, and selectors in a web worker. Your React components read from it with a hook, and the main thread stays free for typing, scrolling, and rendering.</p>
+      <div class="actions">
+        <a class="button" href="workspace/">Open the live demo</a>
+        <div class="install"><code>npm i react-redux-omt</code><button type="button" id="copy" aria-live="polite">Copy</button></div>
+      </div>
+      <figure class="strip">
+        <div class="lane">
+          <div><b>react-redux</b><span>260 ms of main thread work</span></div>
+          <div class="frames"><div class="bar main" style="--ms:260"></div></div>
+        </div>
+        <div class="lane">
+          <div><b>react-redux-omt</b><span>6.0 ms of main thread work</span></div>
+          <div class="frames"><div class="bar" style="--ms:6.0"></div></div>
+        </div>
+        <figcaption>Total main thread work to load a workspace of 300,000 issues, drawn to scale. Each cell is one frame at 60 frames per second. With react-redux-omt the loading still happens, but in the worker.</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="demo">
+      <div class="wrap">
+        <h2>Try it on 300,000 issues</h2>
+        <p>The demo is a full issue tracker, with simulated teammates who keep changing things. Switch the store between the main thread and the worker while you use it, and watch the frame times change.</p>
+        <div class="actions">
+          <a class="button" href="workspace/">Open the live demo</a>
+          <a href="workspace/?store=main">Start on the main thread</a>
+        </div>
+        <img src="workspace.webp" width="2720" height="1700" loading="lazy" alt="The workspace demo: a list of issues grouped by status, beside a performance pane that charts worst frame time before and after switching the store from the main thread to the worker.">
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Keep the Redux you already have</h2>
+        <p>Reducers, slices, and memoized selectors stay as they are. You register the selectors by name, then start the store in a worker.</p>
+        <ol class="steps">
+          <li>
+            <div><h3>Name your selectors</h3><p>A function cannot be sent to a worker, so each selector is looked up by name. The name has to match its key.</p></div>
+            <div class="file"><div>selectors.ts, used by both</div>
+<pre tabindex="0" aria-label="Code for selectors.ts"><code>import { createWorkerSelector } from "react-redux-omt";
+
+const openIssues = (state: RootState, team: string) =>
+  state.issues.filter((i) => i.team === team &amp;&amp; i.open);
+
+export const selectors = {
+  openIssues: createWorkerSelector("openIssues", openIssues),
+} as const;</code></pre></div>
+          </li>
+          <li>
+            <div><h3>Start the store in the worker</h3><p>Create the store the usual way and hand it over with its selectors.</p></div>
+            <div class="file"><div>store.ts, in the worker</div>
+<pre tabindex="0" aria-label="Code for store.ts"><code>import { initializeWorkerStore } from "react-redux-omt";
+
+const store = configureStore({ reducer: rootReducer });
+initializeWorkerStore(store, selectors);</code></pre></div>
+          </li>
+          <li>
+            <div><h3>Read and dispatch from React</h3><p><code>useWorkerSelector</code> takes the place of <code>useSelector</code>. The value is undefined, or your default, until the worker first replies.</p></div>
+            <div class="file main"><div>app.tsx, on the main thread</div>
+<pre tabindex="0" aria-label="Code for app.tsx"><code>import {
+  dispatch,
+  initializeWorkerStoreListener,
+  useWorkerSelector,
+} from "react-redux-omt";
+
+const worker = new Worker(new URL("store.ts", import.meta.url), {
+  type: "module",
+});
+initializeWorkerStoreListener(worker);
+
+function OpenIssues({ team }: { team: string }) {
+  const { value = [] } = useWorkerSelector(selectors.openIssues, {
+    params: [team],
+  });
+  return (
+    &lt;button onClick={() =&gt; dispatch(issueAdded({ team }))}&gt;
+      {value.length} open, add one
+    &lt;/button&gt;
+  );
+}</code></pre></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="results">
+      <div class="wrap">
+        <h2>Measured, including the ties</h2>
+        <p>The same store, selectors, and components, run in Chrome with each library.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Benchmark results">
+          <!-- test/site.test.ts checks these rows against bench/RESULTS.md. -->
+          <table>
+            <caption>Main thread work per update, in milliseconds. Lower is better.</caption>
+            <thead><tr><th scope="col">Screen</th><th scope="col">Records</th><th scope="col">react-redux</th><th scope="col">react-redux-omt</th><th scope="col">Difference</th></tr></thead>
+            <tbody>
+              <tr data-bench="load"><th scope="row">Load posts from an API</th><td>50,000</td><td>52</td><td>0.9</td><td>57x less</td></tr>
+              <tr data-bench="workspace-load"><th scope="row">Load a whole workspace</th><td>300,000</td><td>260</td><td>6.0</td><td>43x less</td></tr>
+              <tr data-bench="workspace-filter"><th scope="row">Filter issues while typing</th><td>300,000</td><td>15</td><td>1.1</td><td>14x less</td></tr>
+              <tr data-bench="workspace-sync"><th scope="row">Receive teammates' changes</th><td>300,000</td><td>27</td><td>2.4</td><td>12x less</td></tr>
+              <tr data-bench="chat"><th scope="row">Receive chat messages</th><td>20,000</td><td>9.3</td><td>1.6</td><td>6.0x less</td></tr>
+              <tr data-bench="prices"><th scope="row">Update live prices</th><td>5,000</td><td>14</td><td>2.8</td><td>5.1x less</td></tr>
+              <tr data-bench="grid"><th scope="row">Scroll a data grid</th><td>100,000</td><td>5.6</td><td>5.8</td><td>tie</td></tr>
+              <tr data-bench="browse"><th scope="row">Show new connected rows</th><td>1,000</td><td>19</td><td>21</td><td>tie</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="after">Median of three runs on an Apple M4 Max. <a href="https://github.com/sbesh91/react-redux-omt/blob/main/bench/RESULTS.md">See every result</a>, including update latency and a CPU slowed 4x, or run <code>npm run bench</code> yourself.</p>
+      </div>
+    </section>
+
+    <section class="fit">
+      <div class="wrap">
+        <h2>Is it right for your app?</h2>
+        <div class="cols">
+          <div>
+            <h3>It helps when</h3>
+            <ul>
+              <li>Reducers or selectors work through a lot of data.</li>
+              <li>You load large responses. A worker thunk fetches and parses them off the main thread.</li>
+              <li>Updates keep arriving while people type and scroll.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Stay with react-redux when</h3>
+            <ul>
+              <li>The store is small, or rendering is most of the cost.</li>
+              <li>You rely on RTK Query's React hooks, which need a store on the main thread.</li>
+              <li>You can't change your text inputs. Each one has to <a href="https://github.com/sbesh91/react-redux-omt#text-inputs">hold its own text</a> while someone types.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="end">
+    <div class="wrap">
+      <h2>See what your main thread could be doing</h2>
+      <div class="actions"><a class="button" href="workspace/">Open the live demo</a></div>
+      <div class="links">
+        <a href="https://github.com/sbesh91/react-redux-omt#readme">Docs</a>
+        <a href="https://github.com/sbesh91/react-redux-omt">GitHub</a>
+        <a href="https://www.npmjs.com/package/react-redux-omt">npm</a>
+        <span>Apache 2.0 license</span>
+      </div>
+    </div>
+  </footer>
+  <script>
+    const copy = document.getElementById("copy");
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("npm i react-redux-omt");
+        copy.textContent = "Copied";
+      } catch {
+        // Clipboard access can be blocked, so select the command for a manual copy.
+        getSelection().selectAllChildren(copy.previousElementSibling);
+        copy.textContent = "Selected";
+      }
+      setTimeout(() => (copy.textContent = "Copy"), 2000);
+    });
+  </script>
+</body>
+</html>

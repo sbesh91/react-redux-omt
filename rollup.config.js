@@ -12,7 +12,7 @@ const extensions = [".js", ".jsx", ".ts", ".tsx"];
 export default {
   input: "demo/index.html",
   output: {
-    dir: "docs",
+    dir: "docs/counter",
     format: "amd",
   },
   context: "globalThis",
