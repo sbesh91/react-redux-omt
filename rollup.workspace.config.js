@@ -14,16 +14,10 @@ document.head.append(style);`,
   },
 };
 
-// The JSX debug info holds absolute paths, which must not be published.
-const relativePaths = {
-  name: "relative-paths",
-  renderChunk: (code) => ({ code: code.replaceAll(`${process.cwd()}/`, ""), map: null }),
-};
-
 // Same build as the small demo.
 export default {
   ...base,
   input: "demo/workspace/index.html",
   output: { ...base.output, dir: "docs/workspace" },
-  plugins: [css, ...base.plugins, relativePaths],
+  plugins: [css, ...base.plugins],
 };
