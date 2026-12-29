@@ -250,10 +250,18 @@ function NameInput({ id, initial }: { id: number; initial: string }) {
 npm run bench -- derive fanout-one --runs=1 --dispatches=10
 ```
 
+It then repeats the largest size of each screen with the CPU slowed 4x, to show what someone on a slower machine gets:
+
+![Bar chart of main thread work per update on a CPU slowed 4x, comparing react-redux with react-redux-omt](bench/results-slow.svg)
+
+The gap grows in both directions. Loading 50,000 posts keeps the main thread busy for about 200 ms on the main thread store and 2 ms with the worker. Showing 1,000 new connected components costs about a quarter more main thread work with the worker, and takes about 44 ms instead of 21 ms to fill in.
+
 There are two groups of scenarios:
 
 - **Real-world screens** are small Redux Toolkit apps with several slices, normalized data, and memoized selectors: product search, a scrolling data grid, live prices, chat, a task board, a page switch, a paged list, loading data, and a form. They are driven through the page by typing, scrolling, and clicking. The chart shows these.
 - **Single costs** repeat one component to isolate one thing, such as a slow selector or many subscribers.
+
+The slowed runs pause and resume the whole page process, so the worker is slowed as much as the page. Chrome's own CPU throttling leaves workers at full speed, which would flatter this library. The run first times a loop on both threads and fails if either is more than 20% away from the requested slowdown. This imitates a slower CPU, not one with fewer cores, less cache, or less memory. `--slowdown=6` changes the rate and `--slowdown=1` skips these runs. They are always skipped on Windows, and they keep one core busy.
 
 Naming scenarios runs only those and leaves the saved results alone. Set `CHROME_PATH` if Chrome is not in its default location.
 
