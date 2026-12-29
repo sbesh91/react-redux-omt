@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" role="img">
+<title>Main thread work per update, react-redux compared with react-redux-omt on a 4x slower CPU</title>
+<style>
+  svg { --surface: #ffffff; --ink: #191919; --muted: #666666; --grid: #e6e6e6; --main: #f47230; --worker: #257de0; }
+  @media (prefers-color-scheme: dark) {
+    svg { --surface: #191919; --ink: #efefef; --muted: #9c9c9c; --grid: #333333; --main: #e76624; --worker: #338ced; }
+  }
+  text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); }
+  .title { font-size: 16px; font-weight: 600; fill: var(--ink); }
+  .label { font-size: 13px; fill: var(--ink); }
+  .value { fill: var(--ink); stroke: var(--surface); stroke-width: 4px; paint-order: stroke; }
+  .surface { fill: var(--surface); }
+  .main { fill: var(--main); }
+  .worker { fill: var(--worker); }
+  .grid { stroke: var(--grid); }
+  .limit { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+</style>
+<rect class="surface" width="100%" height="100%" rx="6"/>
+<text x="20" y="30" class="title">Main thread work per update on a 4x slower CPU</text>
+<text x="20" y="50" >Milliseconds, lower is better. Each screen at its largest size.</text>
+<rect class="main" x="20" y="65" width="12" height="12" rx="2"/><text x="38" y="75" >react-redux, main thread</text>
+<rect class="worker" x="196" y="65" width="12" height="12" rx="2"/><text x="214" y="75" >react-redux-omt, worker</text>
+<path class="grid" d="M200 112V562"/><text x="200" y="580" text-anchor="middle">0</text>
+<path class="grid" d="M320 112V562"/><text x="320" y="580" text-anchor="middle">50</text>
+<path class="grid" d="M440 112V562"/><text x="440" y="580" text-anchor="middle">100</text>
+<path class="grid" d="M560 112V562"/><text x="560" y="580" text-anchor="middle">150</text>
+<path class="grid" d="M680 112V562"/><text x="680" y="580" text-anchor="middle">200</text>
+<text x="188" y="134" class="label" text-anchor="end">Product search</text><text x="188" y="150" text-anchor="end">50,000 products</text>
+<text x="188" y="184" class="label" text-anchor="end">Data grid scrolling</text><text x="188" y="200" text-anchor="end">100,000 orders</text>
+<text x="188" y="234" class="label" text-anchor="end">Live prices</text><text x="188" y="250" text-anchor="end">5,000 symbols</text>
+<text x="188" y="284" class="label" text-anchor="end">Chat</text><text x="188" y="300" text-anchor="end">20,000 messages</text>
+<text x="188" y="334" class="label" text-anchor="end">Task board</text><text x="188" y="350" text-anchor="end">4,000 tasks</text>
+<text x="188" y="384" class="label" text-anchor="end">Page switch</text><text x="188" y="400" text-anchor="end">1,000 components</text>
+<text x="188" y="434" class="label" text-anchor="end">Next page</text><text x="188" y="450" text-anchor="end">1,000 components</text>
+<text x="188" y="484" class="label" text-anchor="end">Loading data</text><text x="188" y="500" text-anchor="end">50,000 posts</text>
+<text x="188" y="534" class="label" text-anchor="end">Form typing</text><text x="188" y="550" text-anchor="end">100 fields</text>
+<path class="limit" d="M240 106V562"/>
+<text x="246" y="106" >One frame at 60 fps, 16.7 ms</text>
+<path class="main" d="M200 122h20.9144a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-20.9144z"/><text x="230.9144" y="133" class="value">10 ms</text><path class="worker" d="M200 138h1.91767999999999a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-1.91767999999999z"/><text x="211.91768" y="149" class="value">2.5 ms</text>
+<path class="main" d="M200 172h20.406920000000014a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-20.406920000000014z"/><text x="230.40692" y="183" class="value">10 ms</text><path class="worker" d="M200 188h21.00224a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-21.00224z"/><text x="231.00224" y="199" class="value">10 ms</text>
+<path class="main" d="M200 222h49.77271999999999a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-49.77271999999999z"/><text x="259.77272" y="233" class="value">22 ms</text><path class="worker" d="M200 238h5.1088399999999865a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-5.1088399999999865z"/><text x="215.10884" y="249" class="value">3.8 ms</text>
+<path class="main" d="M200 272h59.724080000000015a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-59.724080000000015z"/><text x="269.72408" y="283" class="value">27 ms</text><path class="worker" d="M200 288h4.210039999999992a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-4.210039999999992z"/><text x="214.21004" y="299" class="value">3.4 ms</text>
+<path class="main" d="M200 322h7.619720000000001a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-7.619720000000001z"/><text x="217.61972" y="333" class="value">4.8 ms</text><path class="worker" d="M200 338h1.3397600000000125a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-1.3397600000000125z"/><text x="211.33976" y="349" class="value">2.2 ms</text>
+<path class="main" d="M200 372h129.66992a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-129.66992z"/><text x="339.66992" y="383" class="value">56 ms</text><path class="worker" d="M200 388h131.39132a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-131.39132z"/><text x="341.39132" y="399" class="value">56 ms</text>
+<path class="main" d="M200 422h145.49815999999998a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-145.49815999999998z"/><text x="355.49816" y="433" class="value">62 ms</text><path class="worker" d="M200 438h182.96072000000004a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-182.96072000000004z"/><text x="392.96072000000004" y="449" class="value">78 ms</text>
+<path class="main" d="M200 472h470.14987999999994a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-470.14987999999994z"/><text x="680.1498799999999" y="483" class="value">198 ms</text><path class="worker" d="M200 488h1.1750000000000114a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-1.1750000000000114z"/><text x="211.175" y="499" class="value">2.2 ms</text>
+<path class="main" d="M200 522h4.869079999999997a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-4.869079999999997z"/><text x="214.86908" y="533" class="value">3.7 ms</text><path class="worker" d="M200 538h4.348399999999998a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-4.348399999999998z"/><text x="214.3484" y="549" class="value">3.5 ms</text>
+<text x="20" y="606" >Chrome/159.0.8154.113, Apple M4 Max, 2026-12-28. Median of 3 runs, 20 dispatches each.</text>
+</svg>

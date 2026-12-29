@@ -1,4 +1,4 @@
-// Usage: npm run bench -- [scenario ...] [--runs=3] [--dispatches=20]
+// Usage: npm run bench -- [scenario ...] [--runs=3] [--dispatches=20] [--slowdown=4]
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -8,22 +8,30 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { renderChart } from "./chart.mjs";
+import { slowDown } from "./slowdown.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     runs: { type: "string", default: "3" },
     dispatches: { type: "string", default: "20" },
+    slowdown: { type: "string", default: "4" },
   },
 });
 const runs = Number(values.runs);
 const dispatches = Number(values.dispatches);
 assert(runs > 0 && dispatches > 0, "--runs and --dispatches must be positive numbers");
+let slowdown = Number(values.slowdown);
+assert(slowdown >= 1, "--slowdown must be 1 or more");
+if (slowdown > 1 && process.platform === "win32") {
+  console.log("Skipping the slowed runs: Windows has no signals to pause a process with.");
+  slowdown = 1;
+}
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const built = join(root, "node_modules/.cache/omt-bench");
 const MODES = ["main", "worker"];
-const TIMEOUT = 60_000 + dispatches * 500;
+const TIMEOUT = 60_000 + dispatches * 500 * slowdown;
 
 const chromePath = [
   process.env.CHROME_PATH,
@@ -86,7 +94,7 @@ const chrome = spawn(chromePath, [
   "--disable-backgrounding-occluded-windows",
   "--disable-renderer-backgrounding",
   "about:blank",
-]);
+], { stdio: ["ignore", "ignore", "pipe"] }); // Chrome's updater can outlive it and hold any other pipe open
 
 const endpoint = await new Promise((resolve, reject) => {
   let log = "";
@@ -99,15 +107,12 @@ const endpoint = await new Promise((resolve, reject) => {
   });
 });
 
-/** Opens a page in its own tab and returns a DevTools `send` function for it. */
-async function openPage(mode) {
-  const target = await (
-    await fetch(`${endpoint}/json/new?about:blank`, { method: "PUT" })
-  ).json();
-  const socket = new WebSocket(target.webSocketDebuggerUrl);
+/** Connects to a DevTools target and returns a `send` function for it. */
+async function connect(url) {
+  const socket = new WebSocket(url);
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
-    socket.onerror = () => reject(new Error("Could not connect to the page"));
+    socket.onerror = () => reject(new Error(`Could not connect to ${url}`));
   });
 
   let nextId = 0;
@@ -134,6 +139,15 @@ async function openPage(mode) {
       });
       socket.send(JSON.stringify({ id, method, params }));
     });
+  return { send, load, close: () => socket.close() };
+}
+
+/** Opens a page in its own tab. */
+async function openPage(mode) {
+  const target = await (
+    await fetch(`${endpoint}/json/new?about:blank`, { method: "PUT" })
+  ).json();
+  const { send, load, close } = await connect(target.webSocketDebuggerUrl);
 
   await send("Page.enable");
   await send("Performance.enable");
@@ -155,7 +169,7 @@ async function openPage(mode) {
     metric: async (name) =>
       (await send("Performance.getMetrics")).metrics.find((m) => m.name === name).value,
     close: async () => {
-      socket.close();
+      close();
       await fetch(`${endpoint}/json/close/${target.id}`);
     },
   };
@@ -167,13 +181,62 @@ const quantile = (list, q) => {
 };
 const median = (list) => quantile(list, 0.5);
 
-async function measure(mode, index, name) {
+/** Slows every page, workers included, until the returned function is called. */
+async function slowPages(rate) {
+  const { processInfo } = await browser.send("SystemInfo.getProcessInfo");
+  return slowDown(processInfo.filter((p) => p.type === "renderer").map((p) => p.id), rate);
+}
+
+/** Times a fixed loop on both threads and returns how much slower each one really runs. */
+async function calibrate(rate) {
+  const page = await openPage("main");
+  const spin = `() => {
+    const start = performance.now();
+    for (let i = 0, x = 0; i < 2e7; i++) x = (x * 31 + i) | 0;
+    return performance.now() - start;
+  }`;
+  const time = async () => {
+    const times = { main: [], worker: [] };
+    for (let i = 0; i < 5; i++) {
+      times.main.push(await page.evaluate("spin()"));
+      times.worker.push(await page.evaluate("spinInWorker()"));
+    }
+    return { main: median(times.main), worker: median(times.worker) };
+  };
+  try {
+    await page.evaluate(`
+      globalThis.spin = ${spin};
+      const source = new Blob(["const spin = " + spin + "; onmessage = () => postMessage(spin())"]);
+      const worker = new Worker(URL.createObjectURL(source));
+      globalThis.spinInWorker = () => new Promise((resolve) => {
+        worker.onmessage = ({ data }) => resolve(data);
+        worker.postMessage(null);
+      });
+      Promise.all([spin(), spinInWorker()])`);
+    const full = await time();
+    const resume = await slowPages(rate);
+    const slow = await time().finally(resume);
+    const actual = { main: slow.main / full.main, worker: slow.worker / full.worker };
+    const summary = `main thread ${actual.main.toFixed(1)}x, worker ${actual.worker.toFixed(1)}x`;
+    for (const mode of MODES) {
+      assert(Math.abs(actual[mode] / rate - 1) < 0.2, `Asked for a ${rate}x slowdown but measured ${summary}`);
+    }
+    return summary;
+  } finally {
+    await page.close();
+  }
+}
+
+async function measure(mode, index, name, rate) {
   const page = await openPage(mode);
+  let resume = () => {};
   try {
     await page.evaluate(`bench.setup(${index})`);
+    if (rate) resume = await slowPages(rate);
     const before = await page.metric("TaskDuration");
     const result = await page.evaluate(`bench.run(${dispatches})`);
     const after = await page.metric("TaskDuration");
+    resume();
     await page.send("HeapProfiler.collectGarbage");
     return {
       busy: ((after - before) * 1000) / dispatches,
@@ -185,6 +248,7 @@ async function measure(mode, index, name) {
       final: result.final,
     };
   } catch (error) {
+    resume();
     const where = await page.evaluate("bench.where()", 5_000).catch(() => "page not responding");
     throw new Error(`${name} on the ${mode} page failed ${where}`, { cause: error });
   } finally {
@@ -217,11 +281,49 @@ async function typeIntoStore(mode, index) {
   }
 }
 
+/**
+ * Measures one cell in both modes. Slowing the pages keeps the CPU from clocking down between
+ * updates, so slowed runs compare with a rate of 1, which does only that, and not with no rate.
+ */
+async function compare(cell, index, rate) {
+  const name = `${cell.scenario} ${cell.size}${rate ? ` at 1/${rate} speed` : ""}`;
+  const samples = { main: [], worker: [] };
+  for (let run = 0; run < runs; run++) {
+    // Alternate the order so drift in machine load does not favour one mode.
+    for (const mode of run % 2 ? [...MODES].reverse() : MODES) {
+      samples[mode].push(await measure(mode, index, name, rate));
+    }
+  }
+  const finals = new Set(MODES.flatMap((mode) => samples[mode].map((s) => s.final)));
+  assert.equal(finals.size, 1, `${name}: modes ended with different UI state`);
+
+  const summary = {};
+  for (const mode of MODES) {
+    summary[mode] = {};
+    for (const key of ["busy", "blocked", "worstFrame", "renders", "heap"]) {
+      summary[mode][key] = median(samples[mode].map((s) => s[key]));
+    }
+    const latencies = samples[mode].flatMap((s) => s.latencies);
+    summary[mode].p50 = median(latencies);
+    summary[mode].p95 = quantile(latencies, 0.95);
+    summary[mode].busyRuns = samples[mode].map((s) => s.busy);
+  }
+  console.log(
+    `${name}: main thread busy ${summary.main.busy.toFixed(1)} -> ${summary.worker.busy.toFixed(1)} ms, latency ${summary.main.p50.toFixed(1)} -> ${summary.worker.p50.toFixed(1)} ms`
+  );
+  return { ...cell, ...summary };
+}
+
 const results = [];
+const slowed = [];
 let typed;
 let version;
+let browser;
+let calibration;
 try {
-  version = (await (await fetch(`${endpoint}/json/version`)).json()).Browser;
+  const about = await (await fetch(`${endpoint}/json/version`)).json();
+  version = about.Browser;
+  browser = await connect(about.webSocketDebuggerUrl);
   const first = await openPage("main");
   const cells = await first.evaluate("bench.cells");
   await first.close();
@@ -229,33 +331,18 @@ try {
   const unknown = positionals.filter((name) => !cells.some((c) => c.scenario === name));
   assert(!unknown.length, `Unknown scenario: ${unknown.join(", ")}`);
 
+  if (slowdown > 1) {
+    calibration = await calibrate(slowdown);
+    console.log(`Slowdown of ${slowdown}x measured as: ${calibration}`);
+  }
+
   for (const [index, cell] of cells.entries()) {
     if (positionals.length && !positionals.includes(cell.scenario)) continue;
-    const samples = { main: [], worker: [] };
-    for (let run = 0; run < runs; run++) {
-      // Alternate the order so drift in machine load does not favour one mode.
-      for (const mode of run % 2 ? [...MODES].reverse() : MODES) {
-        samples[mode].push(await measure(mode, index, `${cell.scenario} ${cell.size}`));
-      }
+    results.push(await compare(cell, index));
+    const largest = cells.findLastIndex((c) => c.scenario === cell.scenario) === index;
+    if (slowdown > 1 && cell.screen && largest) {
+      for (const rate of [1, slowdown]) slowed.push({ ...(await compare(cell, index, rate)), rate });
     }
-    const finals = new Set(MODES.flatMap((mode) => samples[mode].map((s) => s.final)));
-    assert.equal(finals.size, 1, `${cell.scenario} ${cell.size}: modes ended with different UI state`);
-
-    const summary = {};
-    for (const mode of MODES) {
-      summary[mode] = {};
-      for (const key of ["busy", "blocked", "worstFrame", "renders", "heap"]) {
-        summary[mode][key] = median(samples[mode].map((s) => s[key]));
-      }
-      const latencies = samples[mode].flatMap((s) => s.latencies);
-      summary[mode].p50 = median(latencies);
-      summary[mode].p95 = quantile(latencies, 0.95);
-      summary[mode].busyRuns = samples[mode].map((s) => s.busy);
-    }
-    results.push({ ...cell, ...summary });
-    console.log(
-      `${cell.scenario} ${cell.size}: main thread busy ${summary.main.busy.toFixed(1)} -> ${summary.worker.busy.toFixed(1)} ms, latency ${summary.main.p50.toFixed(1)} -> ${summary.worker.p50.toFixed(1)} ms`
-    );
   }
 
   const form = cells.findIndex((c) => c.scenario === "form");
@@ -264,6 +351,7 @@ try {
   }
 } finally {
   server.close();
+  browser?.close();
   chrome.removeAllListeners("exit");
   const exited = new Promise((resolve) => chrome.once("exit", resolve));
   chrome.kill();
@@ -292,7 +380,8 @@ const lines = [
   "",
   "Every cell reads **main thread store → worker store**. Lower is better. Regenerate with `npm run bench`.",
 ];
-const table = (rows) => {
+const sizeColumn = (rows) => [[rows[0].unit, "---:", (r) => r.size.toLocaleString("en-US")]];
+const table = (rows, labels = sizeColumn(rows)) => {
   // Renders are only counted for the single costs, which repeat one component.
   const columns = [
     ["main thread busy, ms/dispatch", (r) => pair(r, "busy")],
@@ -306,9 +395,9 @@ const table = (rows) => {
   ];
   const line = (cells) => `| ${cells.join(" | ")} |`;
   return [
-    line([rows[0].unit, ...columns.map(([title]) => title)]),
-    line(["---:", ...columns.map(([, cell]) => (cell === verdict ? ":---" : "---:"))]),
-    ...rows.map((r) => line([r.size.toLocaleString("en-US"), ...columns.map(([, cell]) => cell(r))])),
+    line([...labels.map(([title]) => title), ...columns.map(([title]) => title)]),
+    line([...labels.map(([, align]) => align), ...columns.map(([, cell]) => (cell === verdict ? ":---" : "---:"))]),
+    ...rows.map((r) => line([...labels.map(([, , cell]) => cell(r)), ...columns.map(([, cell]) => cell(r))])),
   ];
 };
 for (const [heading, screen] of [["Real-world screens", true], ["Single costs", false]]) {
@@ -332,10 +421,31 @@ for (const [heading, screen] of [["Real-world screens", true], ["Single costs", 
     }
   }
 }
+if (slowed.length) {
+  lines.push(
+    "",
+    "## Slower machine",
+    "",
+    `Each real-world screen at its largest size, at full speed and with both the page and the worker slowed ${slowdown}x. A fixed loop measured the slowdown as: ${calibration}.`,
+    "",
+    "Slowing the page also keeps the CPU from clocking down between updates. The full speed rows here do the same, so they are lower than in the tables above.",
+    "",
+    ...table(slowed, [
+      ["screen", ":---", (r) => r.title],
+      ["CPU", ":---", (r) => (r.rate === 1 ? "full speed" : `${r.rate}x slower`)],
+    ])
+  );
+}
 const markdown = lines.join("\n") + "\n";
 console.log("\n" + markdown);
 // A filtered run is for exploring, so only a full one replaces the saved results.
 if (!positionals.length) {
   writeFileSync(join(root, "bench/RESULTS.md"), markdown);
   writeFileSync(join(root, "bench/results.svg"), renderChart(results.filter((r) => r.screen), `${environment}.`, num));
+  if (slowed.length) {
+    writeFileSync(
+      join(root, "bench/results-slow.svg"),
+      renderChart(slowed.filter((r) => r.rate > 1), `${environment}.`, num, ` on a ${slowdown}x slower CPU`)
+    );
+  }
 }

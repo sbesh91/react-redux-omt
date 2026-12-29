@@ -21,12 +21,11 @@
 <rect class="main" x="20" y="65" width="12" height="12" rx="2"/><text x="38" y="75" >react-redux, main thread</text>
 <rect class="worker" x="196" y="65" width="12" height="12" rx="2"/><text x="214" y="75" >react-redux-omt, worker</text>
 <path class="grid" d="M200 112V562"/><text x="200" y="580" text-anchor="middle">0</text>
-<path class="grid" d="M280 112V562"/><text x="280" y="580" text-anchor="middle">10</text>
-<path class="grid" d="M360 112V562"/><text x="360" y="580" text-anchor="middle">20</text>
-<path class="grid" d="M440 112V562"/><text x="440" y="580" text-anchor="middle">30</text>
-<path class="grid" d="M520 112V562"/><text x="520" y="580" text-anchor="middle">40</text>
-<path class="grid" d="M600 112V562"/><text x="600" y="580" text-anchor="middle">50</text>
-<path class="grid" d="M680 112V562"/><text x="680" y="580" text-anchor="middle">60</text>
+<path class="grid" d="M296 112V562"/><text x="296" y="580" text-anchor="middle">10</text>
+<path class="grid" d="M392 112V562"/><text x="392" y="580" text-anchor="middle">20</text>
+<path class="grid" d="M488 112V562"/><text x="488" y="580" text-anchor="middle">30</text>
+<path class="grid" d="M584 112V562"/><text x="584" y="580" text-anchor="middle">40</text>
+<path class="grid" d="M680 112V562"/><text x="680" y="580" text-anchor="middle">50</text>
 <text x="188" y="134" class="label" text-anchor="end">Product search</text><text x="188" y="150" text-anchor="end">50,000 products</text>
 <text x="188" y="184" class="label" text-anchor="end">Data grid scrolling</text><text x="188" y="200" text-anchor="end">100,000 orders</text>
 <text x="188" y="234" class="label" text-anchor="end">Live prices</text><text x="188" y="250" text-anchor="end">5,000 symbols</text>
@@ -36,16 +35,16 @@
 <text x="188" y="434" class="label" text-anchor="end">Next page</text><text x="188" y="450" text-anchor="end">1,000 components</text>
 <text x="188" y="484" class="label" text-anchor="end">Loading data</text><text x="188" y="500" text-anchor="end">50,000 posts</text>
 <text x="188" y="534" class="label" text-anchor="end">Form typing</text><text x="188" y="550" text-anchor="end">100 fields</text>
-<path class="limit" d="M333.33333333333337 106V562"/>
-<text x="339.33333333333337" y="106" >One frame at 60 fps, 16.7 ms</text>
-<path class="main" d="M200 122h46.81a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-46.81z"/><text x="256.81" y="133" class="value">6.4 ms</text><path class="worker" d="M200 138h11.366000000000014a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-11.366000000000014z"/><text x="221.366" y="149" class="value">1.9 ms</text>
-<path class="main" d="M200 172h23.014800000000008a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-23.014800000000008z"/><text x="233.0148" y="183" class="value">3.4 ms</text><path class="worker" d="M200 188h20.781599999999997a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-20.781599999999997z"/><text x="230.7816" y="199" class="value">3.1 ms</text>
-<path class="main" d="M200 222h86.42320000000001a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-86.42320000000001z"/><text x="296.4232" y="233" class="value">11 ms</text><path class="worker" d="M200 238h13.527199999999993a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-13.527199999999993z"/><text x="223.5272" y="249" class="value">2.2 ms</text>
-<path class="main" d="M200 272h59.91120000000001a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-59.91120000000001z"/><text x="269.9112" y="283" class="value">8.0 ms</text><path class="worker" d="M200 288h7.231200000000001a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-7.231200000000001z"/><text x="217.2312" y="299" class="value">1.4 ms</text>
-<path class="main" d="M200 322h30.460000000000008a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-30.460000000000008z"/><text x="240.46" y="333" class="value">4.3 ms</text><path class="worker" d="M200 338h5.677199999999999a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-5.677199999999999z"/><text x="215.6772" y="349" class="value">1.2 ms</text>
-<path class="main" d="M200 372h124.15199999999999a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-124.15199999999999z"/><text x="334.152" y="383" class="value">16 ms</text><path class="worker" d="M200 388h127.096a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-127.096z"/><text x="337.096" y="399" class="value">16 ms</text>
-<path class="main" d="M200 422h138.3868a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-138.3868z"/><text x="348.3868" y="433" class="value">18 ms</text><path class="worker" d="M200 438h158.34640000000002a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-158.34640000000002z"/><text x="368.3464" y="449" class="value">20 ms</text>
-<path class="main" d="M200 472h411.53560000000004a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-411.53560000000004z"/><text x="621.5356" y="483" class="value">52 ms</text><path class="worker" d="M200 488h3.6448000000000036a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-3.6448000000000036z"/><text x="213.6448" y="499" class="value">1.0 ms</text>
-<path class="main" d="M200 522h22.327200000000005a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-22.327200000000005z"/><text x="232.3272" y="533" class="value">3.3 ms</text><path class="worker" d="M200 538h21.776399999999995a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-21.776399999999995z"/><text x="231.7764" y="549" class="value">3.2 ms</text>
+<path class="limit" d="M360 106V562"/>
+<text x="366" y="106" >One frame at 60 fps, 16.7 ms</text>
+<path class="main" d="M200 122h59.857759999999985a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-59.857759999999985z"/><text x="269.85776" y="133" class="value">6.7 ms</text><path class="worker" d="M200 138h8.652320000000003a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-8.652320000000003z"/><text x="218.65232" y="149" class="value">1.3 ms</text>
+<path class="main" d="M200 172h41.21647999999999a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-41.21647999999999z"/><text x="251.21648" y="183" class="value">4.7 ms</text><path class="worker" d="M200 188h42.37904a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-42.37904z"/><text x="252.37904" y="199" class="value">4.8 ms</text>
+<path class="main" d="M200 222h157.51376a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-157.51376z"/><text x="367.51376" y="233" class="value">17 ms</text><path class="worker" d="M200 238h22.547840000000008a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-22.547840000000008z"/><text x="232.54784" y="249" class="value">2.8 ms</text>
+<path class="main" d="M200 272h90.92960000000005a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-90.92960000000005z"/><text x="300.92960000000005" y="283" class="value">9.9 ms</text><path class="worker" d="M200 288h7.517600000000016a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-7.517600000000016z"/><text x="217.51760000000002" y="299" class="value">1.2 ms</text>
+<path class="main" d="M200 322h48.25424000000001a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-48.25424000000001z"/><text x="258.25424" y="333" class="value">5.4 ms</text><path class="worker" d="M200 338h24.832639999999998a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-24.832639999999998z"/><text x="234.83264" y="349" class="value">3.0 ms</text>
+<path class="main" d="M200 372h163.3016a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-163.3016z"/><text x="373.3016" y="383" class="value">17 ms</text><path class="worker" d="M200 388h164.61343999999997a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-164.61343999999997z"/><text x="374.61343999999997" y="399" class="value">18 ms</text>
+<path class="main" d="M200 422h179.80064000000004a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-179.80064000000004z"/><text x="389.80064000000004" y="433" class="value">19 ms</text><path class="worker" d="M200 438h193.73648000000003a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-193.73648000000003z"/><text x="403.73648000000003" y="449" class="value">21 ms</text>
+<path class="main" d="M200 472h468.668a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-468.668z"/><text x="678.668" y="483" class="value">49 ms</text><path class="worker" d="M200 488h2.5702400000000125a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-2.5702400000000125z"/><text x="212.57024" y="499" class="value">0.7 ms</text>
+<path class="main" d="M200 522h33.16159999999999a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-33.16159999999999z"/><text x="243.1616" y="533" class="value">3.9 ms</text><path class="worker" d="M200 538h32.565920000000006a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-32.565920000000006z"/><text x="242.56592" y="549" class="value">3.8 ms</text>
 <text x="20" y="606" >Chrome/159.0.8154.113, Apple M4 Max, 2026-12-28. Median of 3 runs, 20 dispatches each.</text>
 </svg>
